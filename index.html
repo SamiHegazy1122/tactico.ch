@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactico.ch</title>
+<meta name="claude:search" content="Website von Tactico.ch: Taktik-Videos, Trainingsübungen und Vereinsanalysen zum Schweizer Fussball, dazu ein Transfermarkt für Amateurspieler ohne Marktwert. Man stöbert in Spielerprofilen, registriert sich in vier Schritten mit Foto und verwaltet sein Konto. Dunkelgrüner Sternenhimmel mit kräftigen Farbblöcken in Mint, Gold, Koralle und Kobaltblau; Spieler werden als Sternbilder auf dem Taktikboard gezeigt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#04140F;--navy:#0B1446;--navy2:#16226B;--mint:#3BF48E;--gold:#FFC93C;--coral:#FF6A55;--cobalt:#3157FF;--ink:#06120D;--white:#F4FBF7;--mut:#B5CCC1;--line:rgba(160,255,210,.18);--r:22px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;color:var(--white);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background:url(stars.png) repeat,url(nebula.jpg) center top/100% auto repeat-y,var(--sky);background-size:700px 700px,100% auto,auto}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:url(stars.png) 120px 340px/520px 520px repeat;opacity:.35;animation:tw 5s ease-in-out infinite alternate;z-index:0}
+@keyframes tw{to{opacity:.85}}
+h1,h2,h3,h4{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;line-height:1;margin:0;letter-spacing:.005em}
+h1{font-size:clamp(48px,8vw,104px);line-height:.9}
+h2{font-size:clamp(34px,5vw,58px)}
+h3{font-size:26px}
+p{margin:0}
+a{color:inherit}
+button,input,select{font:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+section{position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.b-mint{background:var(--mint);color:var(--ink);box-shadow:0 8px 30px rgba(59,244,142,.35)}
+.b-gold{background:var(--gold);color:var(--ink)}
+.b-ink{background:var(--ink);color:var(--white)}
+.b-line{background:transparent;color:inherit;border:2px solid currentColor}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+.blk{border-radius:var(--r);padding:clamp(22px,3vw,40px);position:relative;overflow:hidden}
+.c-mint{background:var(--mint);color:var(--ink)}
+.c-gold{background:var(--gold);color:var(--ink)}
+.c-coral{background:var(--coral);color:var(--ink)}
+.c-cobalt{background:var(--cobalt);color:#fff}
+.c-navy{background:var(--navy);color:var(--white)}
+.c-glass{background:rgba(4,22,16,.78);border:1px solid var(--line);backdrop-filter:blur(8px);color:var(--white)}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.sec{padding:clamp(56px,8vw,110px) 0 0}
+.head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
+.head p{max-width:520px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(6,12,40,.86);backdrop-filter:blur(12px);border-bottom:2px solid var(--mint)}
+.nav{display:flex;align-items:center;gap:20px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Barlow Condensed";font-weight:800;font-size:28px;letter-spacing:.02em}
+.logo img{width:46px;height:46px}
+.logo b{color:var(--mint)}
+.links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.links a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px}
+.links a:hover,.links a.on{background:rgba(59,244,142,.16);color:var(--mint)}
+.menu{display:none;margin-left:auto;background:none;border:2px solid var(--mint);color:var(--mint);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
+@media(max-width:980px){.menu{display:block}.links{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--navy);padding:12px 20px 20px;border-bottom:2px solid var(--mint)}.links.open{display:flex}.links a{padding:14px}}
+/* ticker */
+.ticker{background:var(--gold);color:var(--ink);overflow:hidden;transform:rotate(-1.2deg);margin:70px -10px 0;border-block:3px solid var(--ink);position:relative;z-index:2}
+.ticker div{display:flex;gap:40px;white-space:nowrap;padding:14px 0;font-family:"Barlow Condensed";font-weight:800;font-size:26px;text-transform:uppercase;animation:tk 28s linear infinite;width:max-content}
+.ticker span::after{content:"✦";margin-left:40px}
+@keyframes tk{to{transform:translateX(-50%)}}
+/* hero */
+.hero{padding:clamp(40px,6vw,80px) 0 0}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:900px){.hero .w{grid-template-columns:1fr}}
+.hero p.lead{font-size:19px;max-width:520px;margin:22px 0 28px;color:#DDEDE5}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.meter{margin-top:30px;max-width:440px;background:var(--coral);color:var(--ink);border-radius:18px;padding:16px 18px;font-weight:700}
+.bar{height:12px;border-radius:999px;background:rgba(6,18,13,.25);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:999px}
+.board{background:var(--gold);border-radius:28px;padding:16px;transform:rotate(2deg);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.board .in{background:var(--navy);border-radius:18px;padding:10px}
+.board figcaption{display:flex;justify-content:space-between;color:var(--ink);font-weight:700;padding:12px 6px 2px;font-size:15px}
+.pass{stroke-dasharray:6 8;animation:ps 1.6s linear infinite}
+@keyframes ps{to{stroke-dashoffset:-28}}
+.glow{filter:drop-shadow(0 0 6px rgba(59,244,142,.9))}
+.pulse{animation:pl 2.4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.4}}
+/* cards */
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:64px;line-height:.9}
+.vid{border-radius:var(--r);overflow:hidden;cursor:pointer;text-align:left;border:0;padding:0;color:inherit;display:flex;flex-direction:column;transition:transform .2s}
+.vid:hover{transform:translateY(-4px) rotate(-.5deg)}
+.vid .th{background:var(--navy);position:relative;aspect-ratio:16/10}
+.vid .th svg{width:100%;height:100%;display:block}
+.vid .th .d{position:absolute;left:12px;bottom:12px;background:var(--ink);color:var(--white);font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
+.vid .tx{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--white);background:transparent;color:var(--white);font-weight:700;cursor:pointer}
+.chip.on{background:var(--white);color:var(--ink)}
+.dark .chip{border-color:var(--ink);color:var(--ink)}
+.dark .chip.on{background:var(--ink);color:var(--white)}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:20px 0;border-top:2px solid rgba(6,18,13,.18)}
+.ex:first-of-type{border-top:0}
+.ex .n{font-family:"Barlow Condensed";font-weight:800;font-size:46px;width:64px}
+@media(max-width:640px){.ex{grid-template-columns:minmax(0,1fr)}.ex .n{display:none}}
+.q{background:rgba(6,18,13,.1);border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.q button{min-height:44px}
+.pl{border-radius:var(--r);overflow:hidden;text-decoration:none;color:var(--white);background:var(--navy);display:flex;flex-direction:column;transition:transform .2s;border:1px solid rgba(255,255,255,.08)}
+.pl:hover{transform:translateY(-4px)}
+.pl .top{display:flex;gap:14px;align-items:center;padding:18px}
+.av{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:var(--ink);flex:none}
+.pl .bot{display:flex;justify-content:space-between;gap:10px;padding:14px 18px;background:rgba(255,255,255,.06);font-size:14px}
+.ok{color:var(--mint);font-weight:700}
+.price{display:flex;flex-direction:column;gap:16px}
+.price ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.price .btn{margin-top:auto;align-self:flex-start}
+footer{margin-top:clamp(60px,8vw,110px);background:var(--navy);border-top:4px solid var(--mint);position:relative;z-index:1}
+footer .w{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:30px;padding-block:50px 30px}
+@media(max-width:760px){footer .w{grid-template-columns:1fr 1fr}}
+footer h4{color:var(--gold);font-size:20px;margin-bottom:10px}
+footer a{display:block;padding:5px 0;text-decoration:none;color:#D5E2F0}
+footer a:hover{color:var(--mint)}
+.legal{border-top:1px solid rgba(255,255,255,.12);padding:16px 0 26px;font-size:14px;color:#AEB8D8}
+/* forms */
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.f input,.f select{min-height:50px;border-radius:12px;border:2px solid rgba(160,255,210,.25);background:rgba(2,12,9,.7);color:var(--white);padding:0 14px;font-size:16px}
+.f input::placeholder{color:#7F9C90}
+.light .f input,.light .f select{background:#fff;color:var(--ink);border-color:rgba(6,18,13,.25)}
+.err{color:var(--coral);font-weight:600;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0}
+.steps div{border-radius:14px;padding:12px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);color:var(--mut)}
+.steps div.on{background:var(--mint);color:var(--ink)}
+.steps div.done{background:var(--navy2);color:var(--white)}
+.opt{display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:18px;cursor:pointer;border:3px solid transparent;background:rgba(255,255,255,.07)}
+.opt.on{border-color:var(--mint);background:rgba(59,244,142,.12)}
+.opt input{width:22px;height:22px;accent-color:var(--mint);margin-top:2px}
+.tl{display:flex;flex-direction:column;gap:0;margin-top:10px}
+.tl div{display:grid;grid-template-columns:34px 1fr;gap:12px;padding-bottom:20px;position:relative}
+.tl i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:6px}
+.side a{padding:12px 16px;border-radius:12px;text-decoration:none;font-weight:600}
+.side a.on{background:var(--mint);color:var(--ink)}
+.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--mint)}
+.rev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center}
+@media(max-width:700px){.rev{grid-template-columns:72px minmax(0,1fr)}.rev .acts{grid-column:1/-1}}
+.ph{width:96px;height:116px;border-radius:14px;display:grid;place-items:end center;overflow:hidden}
+@media(max-width:700px){.ph{width:72px;height:88px}}
+dialog{border:0;border-radius:26px;padding:0;max-width:760px;width:calc(100% - 32px);background:var(--navy);color:var(--white)}
+dialog::backdrop{background:rgba(2,8,6,.8)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--mint);color:var(--ink);font-weight:700;padding:14px 22px;border-radius:999px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.note{font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="w nav">
+  <a class="logo" href="#start"><img src="tactico-logo.png" alt="Tactico Wappen"><span>TACTICO<b>.CH</b></span></a>
+  <button class="menu" id="menu" aria-expanded="false">Menü</button>
+  <nav class="links" id="links">
+   <a href="#videos">Taktik-Videos</a>
+   <a href="#uebungen">Übungen</a>
+   <a href="#vereine">Vereine</a>
+   <a href="#transfermarkt">Transfermarkt</a>
+   <a href="#preise">Preise</a>
+   <a href="#konto">Mein Konto</a>
+   <a class="btn b-mint" href="#registrieren" style="margin-left:8px">Profil erstellen</a>
+  </nav>
+ </div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+ <div class="w">
+  <div>
+   <a class="logo" href="#start"><img src="tactico-logo.png" alt=""><span>TACTICO<b>.CH</b></span></a>
+   <p class="small" style="color:#D5E2F0;margin-top:12px;max-width:300px">Fussball einfach erklärt. Für Spieler, Trainer und Fans im Schweizer Amateurfussball.</p>
+  </div>
+  <div><h4>Entdecken</h4><a href="#videos">Taktik-Videos</a><a href="#uebungen">Übungen</a><a href="#vereine">Vereinsanalysen</a><a href="#transfermarkt">Transfermarkt</a></div>
+  <div><h4>Tactico</h4><a href="#preise">Preise</a><a href="#registrieren">Profil erstellen</a><a href="#konto">Mein Konto</a><a href="#bildkontrolle">Bildkontrolle (Team)</a></div>
+  <div><h4>Folgen</h4><a href="#start">TikTok</a><a href="#start">Instagram</a><a href="#start">YouTube</a></div>
+ </div>
+ <div class="w legal row" style="justify-content:space-between"><span>© 2027 Tactico.ch · Entwurf mit Beispieldaten</span><span class="row" style="gap:18px"><a href="#start" style="display:inline">Datenschutz</a><a href="#start" style="display:inline">Impressum</a><a href="#start" style="display:inline">AGB</a></span></div>
+</footer>
+
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const COL={Torhüter:'var(--gold)',Verteidigung:'var(--cobalt)',Mittelfeld:'var(--mint)',Sturm:'var(--coral)'};
+const PLAYERS=[
+ {id:'luca-meier',n:'Luca Meier',p:'Torhüter',y:2007,c:'FC Musterdorf',l:'3. Liga',r:'Aargau',s:'5 Zu-Null',st:[14,1260,5,3,1],sl:['Spiele','Minuten','Zu-Null','Penaltys gehalten','Gelbe Karten'],nr:1,f:'rechts'},
+ {id:'arben-krasniqi',n:'Arben Krasniqi',p:'Sturm',y:2004,c:'SC Beispielstadt',l:'2. Liga',r:'Aargau',s:'11 Tore',st:[15,1188,11,4,2],sl:['Spiele','Minuten','Tore','Assists','Gelbe Karten'],nr:9,f:'links'},
+ {id:'noah-steiner',n:'Noah Steiner',p:'Mittelfeld',y:2006,c:'FC Probe',l:'3. Liga',r:'Zürich',s:'6 Assists',st:[13,1040,3,6,0],sl:['Spiele','Minuten','Tore','Assists','Gelbe Karten'],nr:8,f:'rechts'},
+ {id:'david-rossi',n:'David Rossi',p:'Verteidigung',y:2001,c:'FC Musterdorf',l:'3. Liga',r:'Aargau',s:'14 Spiele',st:[14,1230,1,1,4],sl:['Spiele','Minuten','Tore','Assists','Gelbe Karten'],nr:4,f:'rechts'},
+ {id:'elias-brunner',n:'Elias Brunner',p:'Mittelfeld',y:2009,c:'SV Muster',l:'Junioren A',r:'Solothurn',s:'4 Tore',st:[12,860,4,3,0],sl:['Spiele','Minuten','Tore','Assists','Gelbe Karten'],nr:10,f:'beidfüssig'},
+ {id:'malik-osei',n:'Malik Osei',p:'Sturm',y:1999,c:'SC Testdorf',l:'4. Liga',r:'Bern',s:'9 Tore',st:[13,990,9,2,1],sl:['Spiele','Minuten','Tore','Assists','Gelbe Karten'],nr:11,f:'rechts'}
+];
+const VIDEOS=[
+ {t:'Pressing einfach erklärt',k:'Taktik',d:'0:48',x:'Wann anlaufen, wer schiebt nach? Für C-Junioren.',m:0},
+ {t:'So baut der FC Aarau von hinten auf',k:'Vereine',d:'1:12',x:'Der Spielaufbau über den Goalie, Schritt für Schritt.',m:1},
+ {t:'Abseitsfalle: was der Schiri sieht',k:'Regeln',d:'0:55',x:'Warum das Timing der Viererkette alles entscheidet.',m:2},
+ {t:'Die Raute im Mittelfeld',k:'Taktik',d:'1:05',x:'Vier Mittelfeldspieler, vier Aufgaben.',m:1},
+ {t:'FC Baden: Umschalten nach Ballgewinn',k:'Vereine',d:'0:59',x:'Drei Pässe bis zum Abschluss.',m:0},
+ {t:'Handspiel: was ist strafbar?',k:'Regeln',d:'0:44',x:'Die Regel 12 in 44 Sekunden.',m:2}
+];
+const EX=[
+ {t:'Rondo 4 gegen 1',a:'E- bis D-Junioren',m:'15 Min.',x:'Ballsicherheit und Freilaufen unter Druck.'},
+ {t:'Pressing-Spiel 6 gegen 6',a:'C-Junioren',m:'20 Min.',x:'Gemeinsam anlaufen, Passwege zustellen, Ball erobern.'},
+ {t:'Aufbau über den Goalie',a:'B- bis A-Junioren',m:'25 Min.',x:'Flach rausspielen gegen hohes Pressing.'},
+ {t:'Abschluss nach Flanke',a:'Aktive',m:'20 Min.',x:'Laufwege im Strafraum: erster Pfosten, zweiter Pfosten, Rückraum.'}
+];
+const CLUBS={'FC Aarau':['Spielaufbau über den Goalie','Pressing gegen Dreierkette','Standards: die kurze Ecke','Umschalten nach Ballverlust','Die Rolle der Achter'],'Grasshopper Club':['Das 3-4-3 im Ballbesitz','Flügelspiel und Hinterlaufen'],'FC Zürich':['Hohes Pressing im Derby','Konter über die Seiten','Der Sechser als Taktgeber'],'FC Baden':['Umschalten nach Ballgewinn','Kompakt im 4-4-2'],'FC Wettingen':['Lange Bälle und zweite Bälle']};
+const QUIZ=[
+ {q:'Abseits beim Einwurf?',a:'Nein. Beim Einwurf gibt es kein Abseits.'},
+ {q:'Rückpass mit dem Kopf zum Goalie: darf er ihn in die Hand nehmen?',a:'Ja, erlaubt. Verboten ist nur der absichtliche Pass mit dem Fuss.'},
+ {q:'Tor direkt aus dem Schiedsrichterball?',a:'Zählt nicht. Der Ball muss vorher von zwei Spielern berührt werden.'}
+];
+const REVIEW=[
+ {n:'Arben Krasniqi',c:'SC Beispielstadt',t:'vor 2 Std.',note:'Hintergrund neutral, Gesicht frontal.',bg:'#E9EEF0'},
+ {n:'Noah Steiner',c:'FC Probe',t:'vor 5 Std.',note:'Hintergrund blau und unruhig.',bg:'#5E86B8'},
+ {n:'Elias Brunner',c:'SV Muster',t:'gestern',note:'Unter 18: Eltern haben bestätigt.',bg:'#E4E8E2'}
+];
+const MOVES=[
+ {pl:[[150,60],[150,130],[150,200],[230,95],[230,165],[300,130]],pa:[[150,130,230,95],[230,95,300,130],[150,200,230,165]],run:[[300,130,350,90]]},
+ {pl:[[60,130],[130,70],[130,190],[210,130],[280,80],[280,180]],pa:[[60,130,130,70],[130,70,210,130],[210,130,280,180]],run:[[280,180,340,150]]},
+ {pl:[[200,50],[200,100],[200,160],[200,210],[290,120]],pa:[],run:[[290,120,330,120]],off:1}
+];
+
+const S={vf:'Alle',club:'FC Aarau',quiz:{},pos:'Alle',liga:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null,sel:'luca-meier'};
+
+function pitch(m,big){
+ const mv=MOVES[m];
+ const pl=mv.pl.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${big?11:9}" fill="${i==mv.pl.length-1?'#FFC93C':'#3BF48E'}" class="glow"/><circle cx="${p[0]}" cy="${p[1]}" r="${big?20:16}" fill="none" stroke="${i==mv.pl.length-1?'#FFC93C':'#3BF48E'}" stroke-opacity=".35" class="pulse"/>`).join('');
+ const pa=mv.pa.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#FFC93C" stroke-width="2.5"/>`).join('');
+ const rn=mv.run.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#fff" stroke-width="2.5" class="pass"/><circle cx="${l[2]}" cy="${l[3]}" r="5" fill="#fff"/>`).join('');
+ const off=mv.off?`<line x1="200" y1="20" x2="200" y2="240" stroke="#FF6A55" stroke-width="3" class="pass"/>`:'';
+ return `<svg viewBox="0 0 400 260" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"><rect x="10" y="10" width="380" height="240" rx="6"/><line x1="200" y1="10" x2="200" y2="250"/><circle cx="200" cy="130" r="38"/><rect x="10" y="70" width="56" height="120"/><rect x="334" y="70" width="56" height="120"/></g>${off}${pa}${rn}${pl}</svg>`;
+}
+
+const sec=(id,inner)=>`<section class="sec" id="${id}"><div class="w">${inner}</div></section>`;
+
+function home(){
+ const vids=VIDEOS.filter(v=>S.vf=='Alle'||v.k==S.vf);
+ const vc=['c-mint','c-gold','c-coral','c-cobalt','c-mint','c-gold'];
+ return `
+ <section class="hero"><div class="w">
+  <div>
+   <span class="tag c-mint">Taktik · Vereinsanalysen · Spielerprofile</span>
+   <h1 style="margin-top:22px">Fussball verstehen.<br>Gesehen werden.</h1>
+   <p class="lead">Taktik in 60 Sekunden erklärt, für Junioren, Trainer und Fans. Dazu dein eigenes Spielerprofil im Schweizer Amateurfussball.</p>
+   <div class="row"><a class="btn b-mint" href="#registrieren">Profil erstellen</a><a class="btn b-line" href="#videos">Videos ansehen</a></div>
+   <div class="meter">Gratis-Plätze für Spielerprofile: 37 von 100 vergeben<div class="bar"><i style="width:37%"></i></div></div>
+  </div>
+  <figure class="board" style="margin:0"><div class="in">${pitch(0,1)}</div><figcaption><span>Pressing gegen die Viererkette</span><span>0:48 · C-Junioren</span></figcaption></figure>
+ </div></section>
+ <div class="ticker" aria-hidden="true"><div>${Array(2).fill('<span>Neues Video jeden Dienstag</span><span>Erste 100 Profile gratis</span><span>Kein Marktwert, nur Leistung</span><span>Von der Super League bis zur 5. Liga</span><span>Mit Schiri-Blick</span>').join('')}</div></div>
+
+ ${sec('was',`<div class="grid g3">
+  <div class="blk c-mint"><div class="big">60 Sek.</div><h3 style="margin:14px 0 8px">Taktik am Board</h3><p>Kurze Videos, einfach erklärt und sofort im Training anwendbar.</p></div>
+  <div class="blk c-cobalt"><div class="big">CH</div><h3 style="margin:14px 0 8px">Schweizer Vereine</h3><p>Analysen, die sonst niemand für den Schweizer Fussball macht.</p></div>
+  <div class="blk c-coral"><div class="big">Du</div><h3 style="margin:14px 0 8px">Dein Spielerprofil</h3><p>Verein, Position, Spiele und Tore. Damit dich Trainer finden.</p></div>
+ </div>`)}
+
+ ${sec('videos',`<div class="head"><div><span class="tag c-gold">Neu jede Woche</span><h2 style="margin-top:14px">Taktik-Videos</h2></div>
+  <div class="row" role="group" aria-label="Videos filtern">${['Alle','Taktik','Vereine','Regeln'].map(k=>`<button class="chip ${S.vf==k?'on':''}" data-vf="${k}">${k}</button>`).join('')}</div></div>
+  <div class="grid g3">${vids.map((v,i)=>`<button class="vid ${vc[i]}" data-vid="${VIDEOS.indexOf(v)}"><div class="th">${pitch(v.m)}<span class="d">▶ ${v.d}</span></div><div class="tx"><span class="small" style="font-weight:700">${v.k}</span><h3>${v.t}</h3><p class="small">${v.x}</p></div></button>`).join('')}</div>`)}
+
+ ${sec('uebungen',`<div class="blk c-gold dark"><div class="head"><div><span class="tag b-ink">Für Juniorentrainer</span><h2 style="margin-top:14px">Übungen fürs Training</h2></div><p>Zu jedem Video die passende Übung. Gratis als PDF, mit Aufbau, Ablauf und Coaching-Punkten.</p></div>
+  ${EX.map((e,i)=>`<div class="ex"><span class="n">${i+1}</span><div><h3>${e.t}</h3><p style="margin-top:4px">${e.x} <b>${e.a} · ${e.m}</b></p></div><button class="btn b-ink" data-toast="Das PDF zu «${e.t}» kommt mit dem Start der Website.">PDF</button></div>`).join('')}</div>`)}
+
+ ${sec('vereine',`<div class="grid g2">
+  <div class="blk c-cobalt"><span class="tag b-gold">Vereinsanalysen</span><h2 style="margin:14px 0 14px">Wie spielt dein Verein?</h2><p>Wir zeichnen die Taktik am Board nach, ohne TV-Bilder. Von der Super League bis zum Regionalfussball.</p>
+   <div class="row" style="margin-top:22px">${Object.keys(CLUBS).map(c=>`<button class="chip ${S.club==c?'on':''}" data-club="${c}" style="${S.club==c?'color:var(--cobalt)':''}">${c}</button>`).join('')}<button class="chip" style="border-style:dashed" data-toast="Danke! Vorschläge sammeln wir ab dem Start.">+ Verein vorschlagen</button></div></div>
+  <div class="blk c-glass"><h3 style="color:var(--gold)">${S.club}</h3><p class="mut small" style="margin:6px 0 18px">${CLUBS[S.club].length} Analysen</p>
+   ${CLUBS[S.club].map((t,i)=>`<div class="row" style="justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)"><span style="font-weight:600">${t}</span><span class="tag c-mint">${['1:12','0:58','1:04','0:49','1:20'][i]}</span></div>`).join('')}</div>
+ </div>`)}
+
+ ${sec('schiri',`<div class="blk c-coral"><div class="grid g2" style="align-items:center">
+  <div><span class="tag b-ink">Der Schiri-Blick</span><h2 style="margin:14px 0">Regeln, die fast alle falsch verstehen</h2><p>Hinter Tactico steht ein aktiver Schiedsrichter im Aargauer Fussball. Darum erklären wir auch, was auf dem Platz wirklich gepfiffen wird.</p></div>
+  <div style="display:flex;flex-direction:column;gap:10px">${QUIZ.map((q,i)=>`<div class="q"><span style="font-weight:700">${q.q}</span>${S.quiz[i]?`<span style="font-weight:600">${q.a}</span>`:`<button class="btn b-ink" data-quiz="${i}">Auflösen</button>`}</div>`).join('')}</div>
+ </div></div>`)}
+
+ ${sec('tm',`<div class="blk c-navy" style="border:2px solid var(--mint)"><div class="head"><div><span class="tag c-mint">Transfermarkt</span><h2 style="margin-top:14px">Dein Name. Deine Tore. Deine Seite.</h2></div><div><p style="margin-bottom:16px">Alle Spieler aus dem Amateurfussball an einem Ort. Ohne Marktwert, denn bei uns zählt, was du auf dem Platz zeigst.</p><a class="btn b-mint" href="#transfermarkt">Zum Transfermarkt</a></div></div>
+  <div class="grid g3">${PLAYERS.slice(0,3).map(card).join('')}</div><p class="note" style="margin-top:14px">Beispielprofile</p></div>`)}
+
+ ${prices()}
+
+ ${sec('warteliste',`<div class="blk c-mint" style="text-align:center">${S.sent?`<h2>Du bist dabei!</h2><p style="margin-top:12px">Sobald die Profile starten, melden wir uns. (Im Entwurf wird noch nichts gesendet.)</p>`:`<span class="tag b-ink">Warteliste</span><h2 style="margin:14px auto;max-width:760px">Sicher dir einen der ersten 100 Plätze</h2><p>Sobald die Profile starten, bekommst du als Erster Bescheid.</p>
+  <form id="wl" class="row light" style="justify-content:center;margin-top:24px;align-items:flex-end"><label class="f" style="text-align:left">E-Mail<input id="wl-mail" type="email" required placeholder="du@beispiel.ch" style="width:280px"></label><label class="f" style="text-align:left">Ich bin<select id="wl-role"><option>Spieler/in</option><option>Trainer/in</option><option>Fan</option></select></label><button class="btn b-ink">Eintragen</button></form>`}</div>`)}`;
+}
+
+function prices(){
+ return sec('preise',`<div class="head"><div><span class="tag c-coral">Preise und Abo</span><h2 style="margin-top:14px">Wähle deinen Platz</h2></div><p class="mut small">Vorschlag, Preise noch nicht fix.</p></div>
+ <div class="grid g3">
+  <div class="blk c-glass price"><h3>Fan</h3><div class="big">Gratis</div><ul><li>Alle Videos und Analysen</li><li>Übungen als PDF</li><li>Im Transfermarkt suchen</li></ul><a class="btn b-line" href="#warteliste">Konto erstellen</a></div>
+  <div class="blk c-gold price"><div class="row" style="justify-content:space-between"><h3>Spielerprofil</h3><span class="tag b-ink">Erste 100 gratis</span></div><div class="big">CHF 5 <span style="font-size:22px">einmalig</span></div><ul><li>Dein Profil im Transfermarkt</li><li>Bild von uns geprüft</li><li>Verifiziert mit Registriernummer</li></ul><a class="btn b-ink" href="#registrieren">Jetzt registrieren</a></div>
+  <div class="blk c-mint price"><div class="row" style="justify-content:space-between"><h3>Profil Plus</h3><span class="tag b-ink">Abo</span></div><div class="big">CHF 5 <span style="font-size:22px">pro Monat</span></div><ul><li>Alles vom Spielerprofil</li><li>Statistiken automatisch</li><li>Eigene Highlight-Clips</li><li>Oben in der Suche</li><li>Monatlich kündbar</li></ul><a class="btn b-ink" href="#registrieren">Abo starten</a></div>
+ </div>`);
+}
+
+function card(p){
+ return `<a class="pl" href="#spieler-${p.id}"><div class="top"><span class="av" style="background:${COL[p.p]}">${p.n.split(' ').map(x=>x[0]).join('')}</span><div><h3 style="font-size:24px">${p.n}</h3><span class="small mut" style="color:#C9D2F0">${p.p} · Jg. ${p.y}</span></div></div><div class="bot"><span>${p.c} · ${p.l}</span><b style="color:${COL[p.p]}">${p.s}</b></div><div class="bot" style="background:none;padding-top:0"><span class="ok">✓ Verifiziert</span><span>${p.r}</span></div></a>`;
+}
+
+function market(){
+ const q=S.q.toLowerCase();
+ const list=PLAYERS.filter(p=>(S.pos=='Alle'||p.p==S.pos)&&(S.liga=='Alle'||p.l==S.liga)&&(!q||(p.n+p.c+p.r).toLowerCase().includes(q)));
+ const ligen=['Alle',...new Set(PLAYERS.map(p=>p.l))];
+ return `<section class="hero"><div class="w" style="display:block">
+  <div class="blk c-mint" style="display:grid;gap:22px"><span class="tag b-ink" style="justify-self:start">Ohne Marktwert</span><h1>Transfermarkt</h1><p style="max-width:620px;font-size:18px">Alle Spieler aus dem Schweizer Amateurfussball an einem Ort. Bei uns zählt, was du auf dem Platz zeigst.</p>
+   <label class="f light" style="max-width:640px"><span class="small">Suche</span><input id="tm-q" type="search" placeholder="Spieler, Verein oder Region" value="${esc(S.q)}"></label></div>
+  <div style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;margin-top:28px" class="tmg">
+   <aside class="blk c-navy" style="align-self:start;display:flex;flex-direction:column;gap:18px;padding:24px">
+    <div><h4 style="color:var(--gold);font-size:20px;margin-bottom:10px">Position</h4><div class="row">${['Alle','Torhüter','Verteidigung','Mittelfeld','Sturm'].map(k=>`<button class="chip ${S.pos==k?'on':''}" data-pos="${k}">${k}</button>`).join('')}</div></div>
+    <label class="f">Liga<select id="tm-liga">${ligen.map(l=>`<option ${S.liga==l?'selected':''}>${l}</option>`).join('')}</select></label>
+    <div class="blk c-gold" style="padding:18px"><b>Warum kein Marktwert?</b><p class="small" style="margin-top:6px">Im Amateurfussball spielt niemand für Geld. Wir zeigen Verein, Position und Statistiken, keine erfundenen Preise.</p></div>
+   </aside>
+   <div><p class="mut small" style="margin-bottom:14px">${list.length} Spieler gefunden · Beispielprofile</p>
+    <div class="grid g3">${list.map(card).join('')||'<div class="blk c-glass">Keine Spieler gefunden. Versuch einen anderen Filter.</div>'}</div>
+    <div class="blk c-coral" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center"><div><h3>Du fehlst hier noch?</h3><p>Die ersten 100 Profile sind gratis.</p></div><a class="btn b-ink" href="#registrieren">Profil erstellen</a></div>
+   </div>
+  </div></div></section>
+  <style>@media(max-width:820px){.tmg{grid-template-columns:1fr!important}}</style>`;
+}
+
+function profile(id){
+ const p=PLAYERS.find(x=>x.id==id)||PLAYERS[0];
+ const games=[['23.11.','FC Beispiel','2:0','S'],['16.11.','SV Muster','1:1','U'],['09.11.','FC Probe','0:2','N'],['02.11.','SC Testdorf','3:1','S']];
+ const gc={S:'var(--mint)',U:'var(--gold)',N:'var(--coral)'};
+ return `<section class="hero"><div class="w" style="display:block">
+  <a href="#transfermarkt" class="small" style="font-weight:600">← Zurück zum Transfermarkt</a>
+  <div class="blk" style="background:${COL[p.p]};color:${p.p=='Verteidigung'?'#fff':'var(--ink)'};margin-top:16px;display:flex;flex-wrap:wrap;gap:30px;align-items:center">
+   <div style="width:170px;height:210px;border-radius:18px;background:rgba(6,18,13,.85);display:grid;place-items:end center;overflow:hidden;flex:none"><svg width="130" height="160" viewBox="0 0 130 160" aria-label="Spielerfoto"><circle cx="65" cy="58" r="32" fill="#3E6E5A"/><path d="M5 160c6-44 30-62 60-62s54 18 60 62z" fill="#3E6E5A"/></svg></div>
+   <div style="flex:1 1 380px"><div class="row"><span class="tag b-ink">✓ Registriernummer verifiziert</span><span class="tag b-ink">✓ Bild geprüft</span></div>
+    <h1 style="margin:14px 0 10px">${p.n}</h1><p style="font-size:18px;font-weight:600">${p.p} · Nr. ${p.nr} · ${p.c} · ${p.l} · Jg. ${p.y} · Fuss: ${p.f}</p></div>
+   <div class="row" style="flex-direction:column;align-items:stretch"><button class="btn b-ink" data-toast="Link kopiert (im Entwurf nur angedeutet).">Profil teilen</button><button class="btn b-line" data-toast="Folgen kommt mit dem Start.">Folgen</button></div>
+  </div>
+  <div class="head" style="margin:40px 0 18px"><h2>Saison 2026/27</h2><p class="note">Beispieldaten. Später automatisch aus den Verbandsresultaten.</p></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${p.st.map((v,i)=>`<div class="blk ${['c-navy','c-glass','c-glass','c-glass','c-glass'][i]}" style="padding:20px"><div class="big" style="font-size:54px;color:${i==2?'var(--gold)':'inherit'}">${v}</div><span class="small mut">${p.sl[i]}</span></div>`).join('')}</div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:20px" id="pg">
+   <div class="blk c-glass"><h3 style="margin-bottom:12px">Letzte Spiele</h3>${games.map(g=>`<div class="row" style="justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)"><span class="mut" style="width:60px">${g[0]}</span><span style="flex:1;font-weight:600">${g[1]}</span><span class="tag" style="background:${gc[g[3]]};color:var(--ink)">${g[2]}</span><span class="mut" style="width:40px;text-align:right">90'</span></div>`).join('')}</div>
+   <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="blk c-gold"><h3 style="margin-bottom:10px">Stationen</h3><p><b>${p.c}</b> · seit 2024</p><p><b>${p.c} A-Junioren</b> · 2022–2024</p></div>
+    <button class="blk c-navy vid" data-vid="0" style="padding:20px;border:2px solid var(--mint)"><h3 style="margin-bottom:10px">Highlight</h3><div class="th" style="border-radius:14px;overflow:hidden">${pitch(1)}<span class="d">▶ 0:22</span></div></button>
+   </div>
+  </div>
+  <style>@media(max-width:820px){#pg{grid-template-columns:1fr!important}}</style>
+ </div></section>`;
+}
+
+function age(d){ if(!d) return null; const b=new Date(d+'T00:00'); if(isNaN(b)) return null; const t=new Date(); let a=t.getFullYear()-b.getFullYear(); if(t.getMonth()<b.getMonth()||(t.getMonth()==b.getMonth()&&t.getDate()<b.getDate())) a--; return a; }
+const F=k=>esc(S.form[k]||'');
+
+function register(){
+ const st=['1. Daten','2. Bild','3. Paket','4. Prüfung'];
+ const a=age(S.form['r-geb']);
+ let body='';
+ if(S.step==1) body=`<h3>Deine Daten</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:18px">
+   <label class="f">Vorname<input id="r-vor" value="${F('r-vor')}" autocomplete="given-name"></label>
+   <label class="f">Nachname<input id="r-nach" value="${F('r-nach')}" autocomplete="family-name"></label>
+   <label class="f">Geburtsdatum<input id="r-geb" type="date" value="${F('r-geb')}"></label>
+   <label class="f">Verein<input id="r-ver" value="${F('r-ver')}" placeholder="z. B. FC Musterdorf"></label>
+   <label class="f">Position<select id="r-pos">${['Torhüter','Verteidigung','Mittelfeld','Sturm'].map(o=>`<option ${S.form['r-pos']==o?'selected':''}>${o}</option>`).join('')}</select></label>
+   <label class="f">Liga<select id="r-liga">${['2. Liga inter','2. Liga','3. Liga','4. Liga','5. Liga','Junioren'].map(o=>`<option ${S.form['r-liga']==o?'selected':''}>${o}</option>`).join('')}</select></label>
+  </div>
+  <label class="f" style="margin-top:16px">Registriernummer (Spielerpass)<input id="r-nr" value="${F('r-nr')}" inputmode="numeric" placeholder="Nummer von deiner Spielerlizenz"></label>
+  <p class="note" style="margin-top:6px">Damit bestätigen wir, dass du wirklich lizenziert spielst. Später holen wir darüber auch deine Statistiken.</p>
+  <div class="blk c-gold" style="margin-top:18px;padding:18px"><b>Mindestalter 16 Jahre.</b> Bist du unter 18, bestätigen deine Eltern die Anmeldung per E-Mail.${a!==null&&a<18&&a>=16?`<label class="f" style="margin-top:12px">E-Mail der Eltern<input id="r-eltern" type="email" value="${F('r-eltern')}" placeholder="eltern@beispiel.ch" style="background:#fff;color:var(--ink)"></label>`:''}</div>
+  <label class="check" style="margin-top:14px"><input type="checkbox" id="r-agb" ${S.form['r-agb']?'checked':''}> Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.</label>`;
+ if(S.step==2) body=`<h3>Dein Profilbild</h3><p class="mut" style="margin-top:8px">Wir prüfen jedes Bild von Hand. So sieht der Transfermarkt einheitlich und seriös aus.</p>
+  <div class="grid g2" style="margin-top:20px">
+   <label class="blk c-navy" style="border:3px dashed var(--mint);display:grid;place-items:center;text-align:center;cursor:pointer;min-height:240px">${S.photo?`<img src="${S.photo}" alt="Dein Bild" style="max-width:100%;max-height:220px;border-radius:12px">`:`<span><b style="font-size:20px">Bild hochladen</b><br><span class="mut small">JPG oder PNG, Gesicht frontal</span></span>`}<input type="file" id="r-foto" accept="image/*" style="position:absolute;opacity:0;inset:0;cursor:pointer"></label>
+   <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+    <div class="blk c-mint" style="padding:16px"><div class="ph" style="background:#E9EEF0;margin:auto">${sil()}</div><p style="margin-top:10px;font-weight:700">✓ So passt es</p><p class="small">Neutraler, heller Hintergrund, frontal, ohne Filter.</p></div>
+    <div class="blk c-coral" style="padding:16px"><div class="ph" style="background:linear-gradient(135deg,#7a4b2a,#2b5f9e,#c49a2c);margin:auto">${sil()}</div><p style="margin-top:10px;font-weight:700">✗ So nicht</p><p class="small">Unruhiger Hintergrund, Gruppenbild, Sonnenbrille.</p></div>
+   </div></div>`;
+ if(S.step==3) body=`<h3>Wähle dein Paket</h3><div class="grid g2" style="margin-top:18px">
+   ${[['profil','Spielerprofil','CHF 5 einmalig · für die ersten 100 gratis'],['plus','Profil Plus','CHF 5 pro Monat · Statistiken, Clips, oben in der Suche']].map(o=>`<label class="opt ${S.plan==o[0]?'on':''}"><input type="radio" name="plan" value="${o[0]}" ${S.plan==o[0]?'checked':''}><span><b style="font-size:18px">${o[1]}</b><br><span class="mut small">${o[2]}</span></span></label>`).join('')}</div>
+  <h3 style="margin-top:28px">Bezahlen mit</h3><div class="grid g2" style="margin-top:14px">${[['twint','TWINT'],['karte','Kredit- oder Debitkarte']].map(o=>`<label class="opt ${S.pay==o[0]?'on':''}"><input type="radio" name="pay" value="${o[0]}" ${S.pay==o[0]?'checked':''}><b>${o[1]}</b></label>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Im Entwurf wird nichts bezahlt. Die Zahlung wird erst beim Start angebunden.</p>`;
+ if(S.step==4) body=`<h3>Fast geschafft${S.form['r-vor']?', '+F('r-vor'):''}!</h3><p class="mut" style="margin-top:8px">So geht es weiter:</p><div class="tl" style="margin-top:18px">
+   ${[['✓','Daten und Registriernummer erhalten','var(--mint)'],['✓','Bild hochgeladen','var(--mint)'],['…','Bildkontrolle durch das Tactico-Team, meist innert 24 Stunden','var(--gold)'],['4','Profil wird freigeschaltet und erscheint im Transfermarkt','rgba(255,255,255,.3)']].map(x=>`<div><i style="background:${x[2]}">${x[0]}</i><span style="padding-top:5px;font-weight:600">${x[1]}</span></div>`).join('')}</div>
+  <a class="btn b-mint" href="#konto">Zu meinem Konto</a>`;
+ return `<section class="hero"><div class="w" style="display:block;max-width:900px">
+  <span class="tag c-coral">Erste 100 Profile gratis</span><h1 style="margin-top:16px;font-size:clamp(42px,6vw,76px)">Dein Profil im Transfermarkt</h1>
+  <div class="steps">${st.map((s,i)=>`<div class="${S.step==i+1?'on':S.step>i+1?'done':''}">${s}</div>`).join('')}</div>
+  <form id="reg" class="blk c-glass" novalidate>${body}
+   ${S.errs.length?`<div style="margin-top:16px">${S.errs.map(e=>`<p class="err">${e}</p>`).join('')}</div>`:''}
+   ${S.step<4?`<div class="row" style="justify-content:space-between;margin-top:24px">${S.step>1?'<button type="button" class="btn b-line" id="back">Zurück</button>':'<span></span>'}<button class="btn b-mint">${['','Weiter zum Bild','Weiter zum Paket','Absenden'][S.step]}</button></div>`:''}
+  </form></div></section>`;
+}
+const sil=()=>`<svg width="70" height="86" viewBox="0 0 70 86" aria-hidden="true"><circle cx="35" cy="30" r="17" fill="#1B5C44"/><path d="M2 86c4-24 16-34 33-34s29 10 33 34z" fill="#1B5C44"/></svg>`;
+
+function validate(){
+ const f=S.form,e=[];
+ if(S.step==1){
+  if(!f['r-vor']||!f['r-nach']) e.push('Bitte Vor- und Nachname ausfüllen.');
+  const a=age(f['r-geb']);
+  if(a===null) e.push('Bitte Geburtsdatum angeben.'); else if(a<16) e.push('Du musst mindestens 16 Jahre alt sein.');
+  else if(a<18&&!/.+@.+\..+/.test(f['r-eltern']||'')) e.push('Unter 18: Bitte die E-Mail deiner Eltern angeben.');
+  if(!f['r-ver']) e.push('Bitte deinen Verein angeben.');
+  if(!/^\d{4,}$/.test((f['r-nr']||'').replace(/\s/g,''))) e.push('Bitte eine gültige Registriernummer angeben (nur Zahlen).');
+  if(!f['r-agb']) e.push('Bitte die Nutzungsbedingungen akzeptieren.');
+ }
+ if(S.step==2&&!S.photo) e.push('Bitte lade ein Bild hoch.');
+ return e;
+}
+
+function account(){
+ return `<section class="hero"><div class="w" style="display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start" id="kg">
+  <div><h2 style="font-size:40px;margin-bottom:18px">Mein Konto</h2><nav class="side"><a class="on" href="#konto">Übersicht</a><a href="#spieler-luca-meier">Mein Profil ansehen</a><a href="#registrieren">Profil bearbeiten</a><a href="#konto-abo">Abo und Zahlung</a><a href="#konto-einst">Einstellungen</a><a href="#start">Abmelden</a></nav></div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+   <div class="blk c-gold row" style="justify-content:space-between"><div><span class="small" style="font-weight:700">Status</span><h2 style="font-size:40px;margin-top:6px">Dein Bild wird geprüft</h2><p style="margin-top:6px">Sobald es freigegeben ist, geht dein Profil im Transfermarkt online.</p></div><span class="tag b-ink">In Prüfung</span></div>
+   <div class="grid g3">
+    <div class="blk c-navy" id="konto-abo"><span class="small mut">Abo</span><h3 style="margin:8px 0">${S.abo?'Profil Plus':'Spielerprofil'}</h3><p class="small" style="margin-bottom:16px">${S.abo?'CHF 5 pro Monat, monatlich kündbar.':'Einmalig bezahlt. Ohne Statistiken und Clips.'}</p><button class="btn ${S.abo?'b-line':'b-mint'}" id="abo">${S.abo?'Abo kündigen':'Auf Profil Plus wechseln'}</button></div>
+    <div class="blk c-cobalt"><span class="small">Registriernummer</span><h3 style="margin:8px 0">Verknüpft</h3><p class="small">Statistiken kommen automatisch vom Verband, sobald die Zusammenarbeit mit SFV und AFV steht.</p></div>
+    <div class="blk c-coral"><span class="small">Highlight-Clips</span><h3 style="margin:8px 0">1 von 5</h3><p class="small" style="margin-bottom:16px">Lade deine besten Szenen hoch. Nur mit Profil Plus.</p><button class="btn b-ink" data-toast="Clip-Upload kommt mit dem Start.">Clip hochladen</button></div>
+   </div>
+   <div class="blk c-glass" id="konto-einst"><h3 style="margin-bottom:10px">Einstellungen</h3>
+    <label class="check"><input type="checkbox" id="k-pub" checked> Profil öffentlich im Transfermarkt</label>
+    <label class="check"><input type="checkbox" id="k-mail" checked> E-Mail bei neuen Videos</label>
+    <label class="check"><input type="checkbox" id="k-trainer"> Trainer dürfen mich kontaktieren</label></div>
+  </div>
+  <style>@media(max-width:820px){#kg{grid-template-columns:1fr!important}}</style>
+ </div></section>`;
+}
+
+function admin(){
+ const open=REVIEW.filter((r,i)=>!S.dec[i]).length;
+ return `<section class="hero"><div class="w" style="display:block">
+  <div class="head"><div><span class="tag c-coral">Nur für das Tactico-Team</span><h1 style="margin-top:14px;font-size:clamp(42px,6vw,80px)">Bildkontrolle</h1></div>
+   <div class="row"><div class="blk c-gold" style="padding:16px 22px"><div class="big" style="font-size:44px">${open}</div><span class="small">offen</span></div><div class="blk c-mint" style="padding:16px 22px"><div class="big" style="font-size:44px">${37+Object.values(S.dec).filter(d=>d=='ok').length}/100</div><span class="small">Gratis-Plätze vergeben</span></div></div></div>
+  <p class="mut" style="margin-bottom:18px">Regeln: neutraler, heller Hintergrund · Gesicht frontal · keine Filter · nur eine Person. Beispieldaten.</p>
+  <div style="display:flex;flex-direction:column;gap:16px">${REVIEW.map((r,i)=>{const d=S.dec[i];return `<div class="blk ${d=='ok'?'c-mint':d=='no'?'c-coral':'c-navy'} rev" style="padding:18px"><div class="ph" style="background:${r.bg}">${sil()}</div><div><h3>${r.n}</h3><p class="small" style="margin:4px 0">${r.c} · ${r.t}</p><p class="small">${r.note}</p></div><div class="row acts">${d?`<b>${d=='ok'?'✓ Freigegeben, Account wird erstellt':'✗ Abgelehnt, Spieler bekommt eine E-Mail'}</b><button class="btn b-line" data-undo="${i}">Rückgängig</button>`:`<button class="btn b-mint" data-ok="${i}">Freigeben</button><button class="btn b-line" data-no="${i}" style="color:var(--coral)">Ablehnen</button>`}</div></div>`}).join('')}</div>
+  <p class="note" style="margin-top:14px">Bei «Ablehnen» bekommt der Spieler eine E-Mail mit dem Grund und kann gratis ein neues Bild hochladen.</p>
+ </div></section>`;
+}
+
+const HOME=['start','was','videos','uebungen','vereine','schiri','tm','preise','warteliste'];
+let last='';
+function render(scroll){
+ const h=location.hash.slice(1)||'start';
+ let view='home';
+ if(h=='transfermarkt') view='tm'; else if(h.startsWith('spieler-')) view='p:'+h.slice(8); else if(h=='registrieren') view='reg'; else if(h.startsWith('konto')) view='konto'; else if(h=='bildkontrolle') view='admin';
+ const app=$('#app');
+ app.innerHTML=view=='home'?home():view=='tm'?market():view.startsWith('p:')?profile(view.slice(2)):view=='reg'?register():view=='konto'?account():admin();
+ document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h||(view=='konto'&&a.getAttribute('href')=='#konto')||(view.startsWith('p:')&&a.getAttribute('href')=='#transfermarkt')));
+ if(scroll){ const el=h!='start'&&document.getElementById(h); if(el) el.scrollIntoView(); else if(view!=last||h=='start') window.scrollTo(0,0); }
+ last=view;
+ try{window.claude?.hot?.snapshot?.(()=>({...S,photo:null}))}catch(e){}
+}
+function rr(){ const y=scrollY; render(false); scrollTo(0,y); }
+
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2600); }
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-vid]'); if(!b) return;
+ const ds=b.dataset;
+ if(ds.vf){S.vf=ds.vf;rr();}
+ else if(ds.club){S.club=ds.club;rr();}
+ else if(ds.quiz){S.quiz[ds.quiz]=1;rr();}
+ else if(ds.pos){S.pos=ds.pos;rr();}
+ else if(ds.ok){S.dec[ds.ok]='ok';rr();}
+ else if(ds.no){S.dec[ds.no]='no';rr();}
+ else if(ds.undo){delete S.dec[ds.undo];rr();}
+ else if(ds.toast){toast(ds.toast);}
+ else if(ds.vid!==undefined){const v=VIDEOS[+ds.vid];const d=$('#dlg');d.innerHTML=`<div style="padding:10px">${pitch(v.m,1)}</div><div style="padding:6px 24px 24px"><span class="tag c-gold">${v.k} · ${v.d}</span><h2 style="font-size:36px;margin:12px 0 8px">${v.t}</h2><p class="mut">${v.x} Hier läuft später das Video.</p><button class="btn b-mint" style="margin-top:18px" id="close">Schliessen</button></div>`;d.showModal();}
+ else if(b.id=='close'){$('#dlg').close();}
+ else if(b.id=='abo'){S.abo=!S.abo;rr();toast(S.abo?'Profil Plus ist wieder aktiv.':'Abo gekündigt. Läuft bis Ende Monat.');}
+ else if(b.id=='back'){S.step--;S.errs=[];rr();}
+ else if(b.id=='menu'){const l=$('#links');l.classList.toggle('open');b.setAttribute('aria-expanded',l.classList.contains('open'));}
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id=='dlg')e.target.close();});
+$('#links').addEventListener('click',e=>{if(e.target.closest('a'))$('#links').classList.remove('open');});
+
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id=='tm-q'){S.q=t.value;const pos=t.selectionStart;rr();const n=$('#tm-q');n.focus();n.setSelectionRange(pos,pos);return;}
+ if(t.id&&t.id.startsWith('r-')&&t.type!='file'){S.form[t.id]=t.type=='checkbox'?t.checked:t.value; if(t.id=='r-geb')rr();}
+ try{window.claude?.hot?.snapshot?.(()=>({...S,photo:null}))}catch(x){}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id=='tm-liga'){S.liga=t.value;rr();}
+ else if(t.name=='plan'){S.plan=t.value;rr();}
+ else if(t.name=='pay'){S.pay=t.value;rr();}
+ else if(t.id=='r-foto'&&t.files[0]){S.photo=URL.createObjectURL(t.files[0]);rr();}
+ else if(t.id&&t.id.startsWith('r-')){S.form[t.id]=t.type=='checkbox'?t.checked:t.value;}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id=='wl'){S.sent=true;rr();}
+ if(e.target.id=='reg'){S.errs=validate(); if(!S.errs.length){S.step++; scrollTo(0,0);} rr();}
+});
+addEventListener('hashchange',()=>render(true));
+
+const start=d=>{ if(d&&typeof d=='object') Object.assign(S,d,{photo:null}); render(true); };
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
