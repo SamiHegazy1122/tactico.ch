@@ -17,18 +17,30 @@ const MENUE=[
  {b:'O',n:'Online gehen',s:'Profil erstellen',h:'registrieren',x:91,y:50}
 ];
 
+// Spielerprofile. foto: Dateiname vom Bild (Hochformat 4:5), leer = Platzhalter. spiele: null = Daten folgen
 const SPIELER=[
- {id:'luca-meier',n:'Luca Meier',p:'Torhüter',y:2007,c:'FC Musterdorf',l:'3. Liga',r:'Aargau',s:'5 Zu-Null',st:[14,1260,5,3,1],sl:['Spiele','Minuten','Zu-Null','Penaltys gehalten','Gelbe Karten'],nr:1,f:'rechts'},
- {id:'arben-krasniqi',n:'Arben Krasniqi',p:'Sturm',y:2004,c:'SC Beispielstadt',l:'2. Liga',r:'Aargau',s:'11 Tore',st:[15,1188,11,4,2],nr:9,f:'links'},
- {id:'noah-steiner',n:'Noah Steiner',p:'Mittelfeld',y:2006,c:'FC Probe',l:'3. Liga',r:'Zürich',s:'6 Assists',st:[13,1040,3,6,0],nr:8,f:'rechts'},
- {id:'david-rossi',n:'David Rossi',p:'Verteidigung',y:2001,c:'FC Musterdorf',l:'3. Liga',r:'Aargau',s:'14 Spiele',st:[14,1230,1,1,4],nr:4,f:'rechts'},
- {id:'elias-brunner',n:'Elias Brunner',p:'Mittelfeld',y:2009,c:'SV Muster',l:'Junioren A',r:'Solothurn',s:'4 Tore',st:[12,860,4,3,0],nr:10,f:'beidfüssig'},
- {id:'malik-osei',n:'Malik Osei',p:'Sturm',y:1999,c:'SC Testdorf',l:'4. Liga',r:'Bern',s:'9 Tore',st:[13,990,9,2,1],nr:11,f:'rechts'}
+ {id:'luca-meier',n:'Luca Meier',p:'Torhüter',geb:'2007-03-14',c:'FC Musterdorf',l:'3. Liga',r:'Aargau',nr:1,f:'rechts',foto:'',spiele:null},
+ {id:'arben-krasniqi',n:'Arben Krasniqi',p:'Sturm',geb:'2004-08-02',c:'SC Beispielstadt',l:'2. Liga',r:'Aargau',nr:9,f:'links',foto:'',spiele:null},
+ {id:'noah-steiner',n:'Noah Steiner',p:'Mittelfeld',geb:'2006-11-21',c:'FC Probe',l:'1. Liga Classic',r:'Zürich',nr:8,f:'rechts',foto:'',spiele:null},
+ {id:'david-rossi',n:'David Rossi',p:'Verteidigung',geb:'2001-05-09',c:'FC Musterdorf',l:'3. Liga',r:'Aargau',nr:4,f:'rechts',foto:'',spiele:null},
+ {id:'elias-brunner',n:'Elias Brunner',p:'Mittelfeld',geb:'2009-01-30',c:'SV Muster',l:'U-19',r:'Solothurn',nr:10,f:'beidfüssig',foto:'',spiele:null},
+ {id:'malik-osei',n:'Malik Osei',p:'Sturm',geb:'1999-06-17',c:'SC Testdorf',l:'4. Liga',r:'Bern',nr:11,f:'rechts',foto:'',spiele:null}
 ];
-const WERTE=['Spiele','Minuten','Tore','Assists','Gelbe Karten'];
-// Trikotfarben: [Stoff, Ärmel, Schrift]
-const TRIKOT={'FC Musterdorf':['#ffe11f','#0a1138','#0a1138'],'SC Beispielstadt':['#e2231a','#ffffff','#ffffff'],'FC Probe':['#ffffff','#0a1138','#0a1138'],'SV Muster':['#0a1138','#ffe11f','#ffffff'],'SC Testdorf':['#ffffff','#e2231a','#e2231a']};
-
+// Alle Ligen im Schweizer Fussball. ab16:false = Kategorie ist jünger als unser Mindestalter und fehlt darum bei der Registrierung
+const LIGEN=[
+ {g:'Männer',l:['Super League','Challenge League','Promotion League','1. Liga Classic','2. Liga interregional','2. Liga','3. Liga','4. Liga','5. Liga']},
+ {g:'Frauen',l:["Women's Super League",'Nationalliga B Frauen','1. Liga Frauen','2. Liga Frauen','3. Liga Frauen','4. Liga Frauen']},
+ {g:'Junioren Spitzenfussball',l:['U-19','U-18','U-17','U-16']},
+ {g:'Junioren Spitzenfussball bis 15',l:['U-15','FE-14','FE-13','FE-12'],ab16:false},
+ {g:'Juniorinnen Spitzenfussball',l:['U-20 Frauen','U-18 Frauen','U-16 Frauen']},
+ {g:'Juniorinnen Spitzenfussball bis 15',l:['U-15 Frauen'],ab16:false},
+ {g:'Youth League',l:['Youth League A','Youth League B','Youth League FF-17']},
+ {g:'Youth League bis 15',l:['Youth League C'],ab16:false},
+ {g:'Junioren regional',l:['Junioren A','Junioren B','Juniorinnen FF']},
+ {g:'Junioren regional bis 15',l:['Junioren C','Junioren D','Junioren E','Junioren F','Junioren G'],ab16:false},
+ {g:'Senioren',l:['Senioren 30+','Senioren 40+','Senioren 50+']},
+ {g:'Futsal',l:['Swiss Futsal Premier League','Futsal, andere Liga']}
+];
 const UEBUNGEN=[
  {t:'Rondo 4 gegen 1',a:'E- bis D-Junioren',m:'15 Min.',x:'Ballsicherheit und Freilaufen unter Druck.'},
  {t:'Pressing-Spiel 6 gegen 6',a:'C-Junioren',m:'20 Min.',x:'Gemeinsam anlaufen, Passwege zustellen, Ball erobern.'},
@@ -52,23 +64,21 @@ const ABOS=[
 ];
 
 /* ---------- Zustand ---------- */
-const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
+const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',jg:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
 const merken=()=>{try{window.claude?.hot?.snapshot?.(()=>({...S,photo:null}))}catch(e){}};
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(ruhig) document.documentElement.classList.add('ruhig');
 
 /* ---------- Bausteine ---------- */
-function trikot(p){
- const [st,ae,sc]=TRIKOT[p.c]||['#fff','#0a1138','#0a1138'], id='k'+p.id, name=esc(p.n.split(' ').pop().toUpperCase());
- const koerper='M84 26C100 40 160 40 176 26L206 38 200 120C198 170 200 214 204 250 160 262 100 262 56 250 60 214 62 170 60 120L54 38Z';
- return `<svg viewBox="0 0 260 270" role="img" aria-label="Trikot Nummer ${p.nr}, ${esc(p.n)}"><defs><clipPath id="${id}"><path d="${koerper}"/></clipPath></defs>
- <path d="M66 262c50 14 110 12 152-4l22-140 14-8-40-74z" fill="#062c08" opacity=".32"/>
- <path d="M54 38 6 92l32 30 26-22zM206 38l48 54-32 30-26-22z" fill="${ae}"/><path d="m12 86 32 30M248 86l-32 30" stroke="${st}" stroke-width="5"/>
- <path d="${koerper}" fill="${st}"/><g clip-path="url(#${id})"><path d="M168 20h50v250h-34c10-80 4-160-16-250z" fill="#000" opacity=".1"/><path d="M60 120c12 40 6 90 0 140M92 262c6-20 4-40 0-56" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/></g>
- <path d="M84 26c16 18 76 18 92 0" fill="none" stroke="${ae}" stroke-width="8"/>
- <g fill="${sc}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900"><text x="130" y="84" font-size="${name.length>7?17:20}" letter-spacing="1">${name}</text><text x="130" y="184" font-size="104" style="font-stretch:112%">${p.nr}</text></g></svg>`;
-}
-const karte=p=>`<a class="trikot" href="#spieler-${p.id}">${trikot(p)}<div><h3>${p.n}</h3><p>${p.p}, Jahrgang ${p.y}</p><p>${p.c}, ${p.l}</p><p class="plus"><span>${p.s}</span><span>✓ Verifiziert</span></p></div></a>`;
+// Bild vom Spieler oder, solange keins da ist, der Platz dafür
+const portrait=p=>`<div class="portrait">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.n)}" loading="lazy">`:`<svg viewBox="0 0 200 250" role="img" aria-label="Platz für das Foto von ${esc(p.n)}"><path d="M20 250c2-46 20-68 58-76l22 14 22-14c38 8 56 30 58 76z" fill="#8fa294"/><path d="M80 146h40v32l-20 14-20-14z" fill="#a9b9ad"/><path d="M80 158c12 10 28 10 40 0v10c-12 10-28 10-40 0z" fill="#8fa294"/><ellipse cx="100" cy="106" rx="37" ry="48" fill="#b9c7bc"/><path d="M61 104c-6-44 14-62 40-62s44 18 38 62c-4-18-10-28-18-32-16 6-34 6-46 0-8 6-12 16-14 32z" fill="#7d9183"/></svg><span>Foto folgt</span>`}</div>`;
+const jahr=p=>p.geb.slice(0,4), datum=d=>d.split('-').reverse().join('.');
+// Unter 18 zeigen wir öffentlich nur den Jahrgang
+const geboren=p=>alter(p.geb)>=18?['Geburtsdatum',datum(p.geb)]:['Jahrgang',jahr(p)];
+const angaben=p=>[geboren(p),['Liga',p.l],['Spiele',p.spiele??'Daten folgen']];
+const liste=l=>`<dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+const karte=p=>`<a class="spieler" href="#spieler-${p.id}">${portrait(p)}<div class="info"><h3>${esc(p.n)}</h3><p>${p.p}, ${esc(p.c)}</p>${liste(angaben(p))}</div></a>`;
+const ligaWahl=(id,wert,nurAb16,alle)=>`<select id="${id}">${alle?`<option ${wert=='Alle'?'selected':''} value="Alle">Alle Ligen</option>`:''}${LIGEN.filter(g=>!nurAb16||g.ab16!==false).map(g=>`<optgroup label="${g.g}">${g.l.map(l=>`<option ${wert==l?'selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}</select>`;
 const figur=()=>`<svg width="70" height="86" viewBox="0 0 70 86" aria-hidden="true"><circle cx="35" cy="30" r="17" fill="#33513a"/><path d="M2 86c4-24 16-34 33-34s29 10 33 34z" fill="#33513a"/></svg>`;
 
 /* ---------- Taktikboard ---------- */
@@ -310,23 +320,22 @@ const clubs=()=>{ const namen=[...new Set(TAKTIKEN.map(t=>t.c))];
 const coaching=()=>seite('Coaching','Übungen für Juniorentrainer. Jedes PDF zeigt Aufbau, Ablauf und Coaching-Punkte.',`<div class="karte">${UEBUNGEN.map(e=>`<div class="zeile"><div><h3>${e.t}</h3><p>${e.x}</p><p><b>${e.a}, ${e.m}</b></p></div><button class="btn navy" data-toast="Das PDF zu «${e.t}» kommt mit dem Start der Website.">PDF</button></div>`).join('')}</div>`);
 
 function markt(){
- const ligen=['Alle',...new Set(SPIELER.map(p=>p.l))];
- return seite('Transfermarkt','Spieler aus dem Schweizer Amateurfussball an einem Ort. Ohne Marktwert, denn hier zählt die Leistung.',`<div class="karte" style="margin-bottom:26px"><div class="suche"><label class="f">Suche<input id="tm-q" type="search" placeholder="Spieler, Verein oder Region" value="${esc(S.q)}"></label><label class="f">Liga<select id="tm-liga">${ligen.map(l=>`<option ${S.liga==l?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ const jg=['Alle',...[...new Set(SPIELER.map(jahr))].sort().reverse()];
+ return seite('Transfermarkt','Spieler aus dem Schweizer Amateurfussball an einem Ort. Ohne Marktwert, denn hier zählt die Leistung.',`<div class="karte" style="margin-bottom:26px"><div class="suche"><label class="f">Suche<input id="tm-q" type="search" placeholder="Spieler, Verein oder Region" value="${esc(S.q)}"></label><label class="f">Liga${ligaWahl('tm-liga',S.liga,false,true)}</label><label class="f">Jahrgang<select id="tm-jg">${jg.map(l=>`<option ${S.jg==l?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="reihe" id="tm-pos">${['Alle','Torhüter','Verteidigung','Mittelfeld','Sturm'].map(k=>`<button class="chip ${S.pos==k?'on':''}" data-pos="${k}" aria-pressed="${S.pos==k}">${k}</button>`).join('')}</div></div><div id="treffer">${treffer()}</div>
  <div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Du fehlst hier noch?</h3><p>Die ersten 100 Profile sind gratis.</p></div><a class="btn navy" href="#registrieren">Profil erstellen</a></div>`);
 }
 function treffer(){
- const q=S.q.trim().toLowerCase(), l=SPIELER.filter(p=>(S.pos=='Alle'||p.p==S.pos)&&(S.liga=='Alle'||p.l==S.liga)&&(!q||[p.n,p.c,p.r].join(' ').toLowerCase().includes(q)));
- return `<p style="margin-bottom:16px" aria-live="polite">${l.length} Spieler gefunden (Beispielprofile)</p>${l.length?`<div class="kabine">${l.map(karte).join('')}</div>`:'<div class="karte">Keine Spieler gefunden. Versuch einen anderen Filter.</div>'}`;
+ const q=S.q.trim().toLowerCase(), l=SPIELER.filter(p=>(S.pos=='Alle'||p.p==S.pos)&&(S.liga=='Alle'||p.l==S.liga)&&(S.jg=='Alle'||jahr(p)==S.jg)&&(!q||[p.n,p.c,p.r].join(' ').toLowerCase().includes(q)));
+ return `<p style="margin-bottom:16px" aria-live="polite">${l.length} Spieler gefunden (Beispielprofile)</p>${l.length?`<div class="kabine">${l.map(karte).join('')}</div>`:`<div class="karte reihe zwischen"><div><h3>Hier ist noch niemand</h3><p>${S.liga=='Alle'?'Versuch einen anderen Filter.':`Für «${S.liga}» gibt es mit diesen Filtern noch kein Profil.`}</p></div><button class="btn linie" id="tm-leer">Filter zurücksetzen</button></div>`}`;
 }
 function profil(id){
- const p=SPIELER.find(x=>x.id==id)||SPIELER[0], spiele=[['23.11.','FC Beispiel','2:0'],['16.11.','SV Muster II','1:1'],['09.11.','FC Vorlage','0:2'],['02.11.','SC Testdorf II','3:1']];
+ const p=SPIELER.find(x=>x.id==id)||SPIELER[0];
  return `<section class="seite"><div class="w"><a href="#transfermarkt">Zurück zum Transfermarkt</a>
- <div class="profil">${trikot(p)}<div><h1>${p.n}</h1><p style="font-size:19px;font-weight:650">${p.p}, Nummer ${p.nr}<br>${p.c}, ${p.l}<br>Jahrgang ${p.y}, Fuss: ${p.f}</p><p style="margin:14px 0 20px">✓ Registriernummer verifiziert &nbsp; ✓ Bild geprüft</p><div class="reihe"><button class="btn gelb" data-toast="Profil teilen kommt mit dem Start.">Profil teilen</button><button class="btn linie" data-toast="Folgen kommt mit dem Start.">Folgen</button></div></div></div>
- <h2 style="margin-bottom:16px">Saison 2026/27</h2><div class="werte">${p.st.map((v,i)=>`<div><div class="zahl">${v}</div>${(p.sl||WERTE)[i]}</div>`).join('')}</div>
- <div class="breit"><div class="karte"><h3 style="margin-bottom:14px">Letzte Spiele</h3>${spiele.map(g=>`<div class="zeile"><span>${g[0]} &nbsp; <b>${g[1]}</b></span><b>${g[2]}</b></div>`).join('')}</div>
- <div class="karte"><h3 style="margin-bottom:10px">Stationen</h3><p><b>${p.c}</b>, seit 2024</p><p><b>${p.c} Junioren</b>, bis 2024</p><h3 style="margin:22px 0 10px">Highlights</h3><p>Noch kein Clip hochgeladen.</p></div></div>
- <p class="klein" style="margin-top:16px">Beispieldaten. Später sollen sie automatisch aus den Verbandsresultaten kommen.</p></div></section>`;
+ <div class="profil">${portrait(p)}<div><h1>${p.n}</h1><p style="font-size:19px;font-weight:650">${p.p}, Nummer ${p.nr}</p>${liste([geboren(p),['Verein',p.c],['Liga',p.l],['Region',p.r],['Starker Fuss',p.f],['Spiele',p.spiele??'Daten folgen']])}<div class="reihe" style="margin-top:22px"><button class="btn gelb" data-toast="Profil teilen kommt mit dem Start.">Profil teilen</button><button class="btn linie" data-toast="Folgen kommt mit dem Start.">Folgen</button></div></div></div>
+ <div class="g g2"><div class="karte"><h3 style="margin-bottom:10px">Statistik Saison 2026/27</h3><p>Anzahl Spiele, Tore und Resultate erscheinen hier, sobald die genauen Daten vorliegen.</p></div>
+ <div class="karte"><h3 style="margin-bottom:10px">Highlights</h3><p>Noch kein Clip hochgeladen.</p></div></div>
+ <p class="klein" style="margin-top:16px">Beispielprofil</p></div></section>`;
 }
 function alter(d){ if(!d) return null; const b=new Date(d+'T00:00'); if(isNaN(b)) return null; const t=new Date(); let a=t.getFullYear()-b.getFullYear(); if(t.getMonth()<b.getMonth()||(t.getMonth()==b.getMonth()&&t.getDate()<b.getDate())) a--; return a; }
 const jung=()=>{const a=alter(S.form['r-geb']);return a!==null&&a>=16&&a<18;};
@@ -336,7 +345,7 @@ function registrieren(){
  let t='';
  if(S.step==1) t=`<h2>Deine Daten</h2><div class="g g3" style="margin-top:20px">
   <label class="f">Vorname<input id="r-vor" value="${F('r-vor')}" autocomplete="given-name"></label><label class="f">Nachname<input id="r-nach" value="${F('r-nach')}" autocomplete="family-name"></label><label class="f">Geburtsdatum<input id="r-geb" type="date" value="${F('r-geb')}"></label>
-  <label class="f">Verein<input id="r-ver" value="${F('r-ver')}" placeholder="z. B. FC Musterdorf"></label><label class="f">Position${wahl('r-pos',['Torhüter','Verteidigung','Mittelfeld','Sturm'])}</label><label class="f">Liga${wahl('r-liga',['2. Liga inter','2. Liga','3. Liga','4. Liga','5. Liga','Junioren'])}</label></div>
+  <label class="f">Verein<input id="r-ver" value="${F('r-ver')}" placeholder="z. B. FC Musterdorf"></label><label class="f">Position${wahl('r-pos',['Torhüter','Verteidigung','Mittelfeld','Sturm'])}</label><label class="f">Liga${ligaWahl('r-liga',S.form['r-liga']||'3. Liga',true)}</label></div>
   <label class="f" style="margin-top:20px">Registriernummer (Spielerpass)<input id="r-nr" value="${F('r-nr')}" inputmode="numeric" placeholder="Nummer von deiner Spielerlizenz"></label><p class="klein" style="margin-top:6px">Damit bestätigen wir, dass du wirklich lizenziert spielst.</p>
   <div class="hinweis" style="margin-top:20px"><b>Mindestalter 16 Jahre.</b> Bist du unter 18, bestätigen deine Eltern die Anmeldung per E-Mail.<label class="f" id="eltern" style="margin-top:12px" ${jung()?'':'hidden'}>E-Mail der Eltern<input id="r-eltern" type="email" value="${F('r-eltern')}" placeholder="eltern@beispiel.ch"></label></div>
   <label class="check" style="margin-top:14px"><input type="checkbox" id="r-agb" ${S.form['r-agb']?'checked':''}> Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.</label>`;
@@ -415,6 +424,7 @@ document.addEventListener('click',e=>{
  else if(b.id=='board-leer'){S.brett=LEER();neu();eigenSpeichern();}
  else if(d.regel!==undefined){S.regel[d.regel]=!S.regel[d.regel];tausche('#regeln',regeln());$(`[data-regel="${d.regel}"]`).focus({preventScroll:true});}
  else if(d.pos){S.pos=d.pos;$$('#tm-pos button').forEach(x=>{const o=x.dataset.pos==S.pos;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#treffer').innerHTML=treffer();merken();}
+ else if(b.id=='tm-leer'){Object.assign(S,{pos:'Alle',liga:'Alle',jg:'Alle',q:''});neu();}
  else if(d.ok){S.dec[d.ok]='ok';neu();} else if(d.no){S.dec[d.no]='no';neu();} else if(d.undo){delete S.dec[d.undo];neu();}
  else if(d.toast) toast(d.toast);
  else if(b.id=='abo-knopf'){S.abo=!S.abo;neu();toast(S.abo?'Profil Plus ist wieder aktiv.':'Abo gekündigt. Läuft bis Ende Monat.');}
@@ -424,6 +434,7 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id.startsWith('t-')){const k=t.id.slice(2),o=S.brett;if(k=='geg'){o.geg=t.checked;brettNeu();}else if(k=='f'){o.f=t.value;brettNeu();}else{o[k]=t.type=='range'?+t.value:t.value;o.stil='';umbau();}return;}
  if(t.id=='tm-q'){S.q=t.value;$('#treffer').innerHTML=treffer();}
+ if(t.id=='tm-jg'){S.jg=t.value;$('#treffer').innerHTML=treffer();}
  if(t.id=='tm-liga'){S.liga=t.value;$('#treffer').innerHTML=treffer();}
  if(t.id.startsWith('r-')&&t.type!='file'){S.form[t.id]=t.type=='checkbox'?t.checked:t.value;if(t.id=='r-geb')$('#eltern').hidden=!jung();}
  merken();

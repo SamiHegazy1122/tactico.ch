@@ -20,6 +20,9 @@ Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transferm
 
 Jeder Buchstabe von TACTICO ist ein Menü: **T**aktiken, **A**bo, **C**lubs, **T**ransfermarkt, **I**ch, **C**oaching, **O**nline gehen.
 
+## Spielerfoto einfügen
+Bild (Hochformat 4:5) in den Ordner legen und in `app.js` beim Spieler unter `foto` den Dateinamen eintragen, zum Beispiel `foto:'luca.jpg'`. Unter `spiele` kommt die Anzahl Spiele, sobald sie bekannt ist. Die Ligen stehen in der Liste `LIGEN`.
+
 ## Farben
 Rasen `#2C8526` · Dunkler Rasen `#1B5C1A` · Kreide `#FFFFFF` · Navy `#0A1138` · Gelbe Karte `#FFE11F` · Rote Karte `#E2231A`
 

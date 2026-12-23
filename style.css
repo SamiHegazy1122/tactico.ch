@@ -146,17 +146,20 @@ a.zeile{text-decoration:none}
 .schiri small{font-size:16px;font-weight:650}
 @media(max-width:760px){.schiri{grid-template-columns:minmax(0,1fr)}.schiri button{min-height:170px}}
 
-/* Trikots */
+/* Spielerprofile */
 .kabine{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:34px 20px}
-.trikot{text-decoration:none;display:block}
-.trikot svg{width:100%;filter:none;transition:transform .2s}
-.trikot:hover svg{transform:translateY(-6px)}
-.trikot div{background:#fff;color:var(--navy);border-radius:8px;padding:14px 16px;margin-top:-26px;position:relative}
-.trikot p{font-size:15px;line-height:1.4;margin-top:3px}
-.trikot .plus{display:flex;justify-content:space-between;gap:8px;font-weight:750}
+.spieler{text-decoration:none;background:#fff;color:var(--navy);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.spieler:hover{transform:translateY(-6px)}
+.portrait{position:relative;aspect-ratio:4/5;background:#e3eae4;overflow:hidden}
+.portrait img,.portrait svg{width:100%;height:100%;object-fit:cover}
+.portrait span{position:absolute;left:12px;top:12px;background:#fff;color:var(--navy);font-size:14px;font-weight:750;padding:4px 10px;border-radius:5px}
+.info{padding:16px}.info p{font-size:15px;margin:3px 0 10px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #cbd8c8;font-size:15px}dd{margin:0;font-weight:750;text-align:right}
+.profil dl{margin-top:16px;max-width:520px}.profil dl div{border-color:rgba(255,255,255,.55);font-size:17px;padding:10px 0}
+.profil .portrait{border-radius:10px;width:100%;max-width:330px}
 .streifen{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 12px;margin:0 -4px}
 .streifen>*{scroll-snap-align:start}
-.suche{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:18px}
+.suche{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,.7fr);gap:16px;margin-bottom:18px}
 @media(max-width:600px){.suche{grid-template-columns:minmax(0,1fr)}}
 
 /* Abo als Matchtickets */
@@ -207,11 +210,7 @@ label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
 
 /* Profil, Konto, Bildkontrolle */
 .profil{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin:14px 0 36px}
-@media(max-width:700px){.profil{grid-template-columns:minmax(0,1fr)}.profil svg{max-width:260px}}
-.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-block:4px solid #fff;margin-bottom:28px}
-.werte div{padding:18px 0}
-.breit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:860px){.breit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.profil{grid-template-columns:minmax(0,1fr)}}
 .pruef{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
 @media(max-width:700px){.pruef{grid-template-columns:auto minmax(0,1fr)}.pruef .akt{grid-column:1/-1}}
 
