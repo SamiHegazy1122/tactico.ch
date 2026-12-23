@@ -1,10 +1,11 @@
 # Tactico.ch – Website
 
-Taktiken, Coaching, Clubanalysen, Transfermarkt ohne Marktwert und Abo für den Schweizer Fussball.
+Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transfermarkt ohne Marktwert und Abo für den Schweizer Fussball.
 
 ## Dateien
 - `index.html` – Grundgerüst: Kopfzeile, Fusszeile, Menüleiste fürs Handy
 - `app.js` – alle Seiten, Texte und Animationen (die Texte stehen ganz oben unter «Inhalte»)
+- `taktiken.js` – alle Taktiken, Spieler, Formationen und Spielstile fürs Board (oben steht, wie man eine neue Taktik einträgt)
 - `style.css` – Farben und Gestaltung
 - `rasen.jpg`, `kreide.jpg`, `ball.webp` – Rasen, aufgemalte Buchstaben und rollender Ball (selbst erstellt)
 - `archivo.woff2` – Schrift Archivo (Lizenz: SIL Open Font License 1.1, https://github.com/Omnibus-Type/Archivo)
@@ -15,11 +16,11 @@ Taktiken, Coaching, Clubanalysen, Transfermarkt ohne Marktwert und Abo für den 
 - Oder in VS Code die Erweiterung **Live Server** installieren, Rechtsklick auf `index.html` → **Open with Live Server**. Dann lädt die Seite bei jeder Änderung automatisch neu.
 
 ## Seiten (über die Adresse nach dem #)
-`#start`, `#taktiken`, `#abo`, `#clubs`, `#transfermarkt`, `#coaching`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
+`#start`, `#taktiken`, `#taktik-falsche-neun` (startet eine Taktik direkt), `#board`, `#abo`, `#clubs`, `#transfermarkt`, `#coaching`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
 
 Jeder Buchstabe von TACTICO ist ein Menü: **T**aktiken, **A**bo, **C**lubs, **T**ransfermarkt, **I**ch, **C**oaching, **O**nline gehen.
 
 ## Farben
 Rasen `#2C8526` · Dunkler Rasen `#1B5C1A` · Kreide `#FFFFFF` · Navy `#0A1138` · Gelbe Karte `#FFE11F` · Rote Karte `#E2231A`
 
-Alle Spieler und Zahlen sind Beispieldaten.
+Die Spieler im Transfermarkt und ihre Zahlen sind Beispieldaten. Die Aufstellungen der Profiteams zeigen das Prinzip, die Laufwege sind vereinfacht.

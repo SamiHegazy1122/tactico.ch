@@ -102,14 +102,31 @@ header{position:sticky;top:0;z-index:20;background:var(--tief);border-bottom:3px
 .liste b{font-weight:800}
 .liste small{font-size:14px;grid-column:1/-1}
 .board svg{width:100%;overflow:visible}
-.board g.sp{transition:transform 1s cubic-bezier(.45,.05,.3,1)}
+.board text{text-anchor:middle;font-family:Archivo,sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none}
+.board .nr{font-weight:850}
+.board .nm{font-weight:750;fill:#fff;stroke:#0f3d10;stroke-width:.55;paint-order:stroke;stroke-linejoin:round}
+.zieh{cursor:grab;touch-action:none}.zieh:focus{outline:0}.zieh:focus-visible circle:nth-of-type(2),.greift circle:nth-of-type(2){stroke:var(--gelb);stroke-width:.9}.greift{cursor:grabbing}
+.titel{margin-bottom:14px}
+.eigen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.steuer{display:grid;gap:20px;padding:22px}.g2x{grid-template-columns:minmax(0,1fr);gap:14px}
+.wahlzeile{display:flex;gap:14px 24px;align-items:end;margin-bottom:24px;flex-wrap:wrap}.wahlzeile .f{width:130px}.stilwahl{font-size:15px;flex:1 1 300px}#stile{display:flex;gap:8px;margin-top:6px;overflow-x:auto;padding:3px}#stile .chip{flex:none;padding:0 15px}
+.steuer .chip{padding:0 13px;font-size:15px}
+.regler{display:grid;font-weight:750}
+.regler input{width:100%;height:36px;accent-color:var(--rasen);margin:0;cursor:pointer}
+.enden{display:flex;justify-content:space-between;font-size:14px;font-weight:550}.enden i{font-style:normal}
+#tipps{padding:0;list-style:none;display:grid;gap:8px;margin:18px 0}
+.gross{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.club{padding:16px}.club svg{width:100%;border-radius:6px;margin-bottom:14px}.club h3{margin-bottom:6px}
+.club a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:46px;border-top:2px solid var(--navy);text-decoration:none}.club a:hover b,a.zeile:hover h3{text-decoration:underline}
+a.zeile{text-decoration:none}
 .ansagen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-top:18px}
 .ansagen p{font-size:clamp(18px,1.7vw,22px);font-weight:750;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
 .punkte{display:flex;gap:6px;margin-top:10px}
 .punkte button{flex:1;height:44px;border:0;background:none;padding:0}
 .punkte button::before{content:"";display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.4)}
 .punkte button.on::before{background:var(--gelb)}
-@media(max-width:860px){.takt{grid-template-columns:minmax(0,1fr)}.takt .board{order:-1}}
+@media(max-width:860px){.takt{grid-template-columns:minmax(0,1fr)}.eigen{grid-template-columns:minmax(0,1fr)}.eigen .board{order:-1}
+ .liste{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*clamp(16px,3vw,32px));padding:4px clamp(16px,3vw,32px) 10px;scroll-padding:16px}.liste button{flex:0 0 auto;max-width:230px;scroll-snap-align:start}}
 
 /* Clubs und Coaching */
 .zeile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 0;border-top:2px solid var(--navy)}

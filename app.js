@@ -8,9 +8,9 @@ const weich=t=>t*t*(3-2*t);
 
 // Jeder Buchstabe von TACTICO ist ein Menü. x/y = Platz in der Aufstellung (in % vom Feld)
 const MENUE=[
- {b:'T',n:'Taktiken',s:'Am Board erklärt',h:'taktiken',x:9,y:50},
+ {b:'T',n:'Taktiken',s:'Und dein eigenes Board',h:'taktiken',x:9,y:50},
  {b:'A',n:'Abo',s:'Start ist gratis',h:'abo',x:29,y:23},
- {b:'C',n:'Clubs',s:'Schweizer Vereine',h:'clubs',x:29,y:77},
+ {b:'C',n:'Clubs',s:'Barça, Real und mehr',h:'clubs',x:29,y:77},
  {b:'T',n:'Transfermarkt',s:'Ohne Marktwert',h:'transfermarkt',x:50,y:50},
  {b:'I',n:'Ich',s:'Mein Konto',h:'konto',x:71,y:23},
  {b:'C',n:'Coaching',s:'Übungen fürs Training',h:'coaching',x:71,y:77},
@@ -29,53 +29,12 @@ const WERTE=['Spiele','Minuten','Tore','Assists','Gelbe Karten'];
 // Trikotfarben: [Stoff, Ärmel, Schrift]
 const TRIKOT={'FC Musterdorf':['#ffe11f','#0a1138','#0a1138'],'SC Beispielstadt':['#e2231a','#ffffff','#ffffff'],'FC Probe':['#ffffff','#0a1138','#0a1138'],'SV Muster':['#0a1138','#ffe11f','#ffffff'],'SC Testdorf':['#ffffff','#e2231a','#e2231a']};
 
-// Taktiken: Feld 100 x 64. wir = Navy, geg = Weiss, z = Schritte.
-// Pro Schritt: t = Text, w/g = neue Positionen {Spieler:[x,y]}, b = Ball, l = Abseitslinie
-const TAKTIKEN=[
- {t:'Pressing einfach erklärt',k:'Taktik',d:'0:48',x:'Wann anlaufen, wer schiebt nach?',
-  wir:[[79,35],[71,14],[71,50],[60,24],[60,40],[46,12],[44,32],[46,52]],geg:[[95,32],[85,11],[87,25],[87,39],[85,53],[72,28]],b:[88.5,27],
-  z:[{t:'Der Gegner baut hinten auf. Wir stehen kompakt und warten.'},
-     {t:'Pass nach aussen: Das ist das Signal. Der Flügel läuft sofort an.',b:[86,13],w:{1:[81,14],0:[80,26]}},
-     {t:'Der Stürmer stellt den Rückpass zu, das Mittelfeld schiebt nach.',w:{0:[84,20],3:[75,13],4:[71,27],2:[74,40]},g:{5:[76,24]}},
-     {t:'Kein Ausweg mehr. Ball erobert, direkt vor dem gegnerischen Tor.',b:[80,16],w:{1:[82,13]}}]},
- {t:'So baut der FC Aarau von hinten auf',k:'Clubs',d:'1:12',x:'Der Spielaufbau über den Goalie.',
-  wir:[[5,32],[16,24],[16,40],[22,8],[22,56],[32,32],[46,20],[46,46],[62,32]],geg:[[27,26],[27,39],[40,14],[40,50],[42,32]],b:[7,34],
-  z:[{t:'Der Goalie hat den Ball. Die Innenverteidiger gehen breit.',w:{1:[13,17],2:[13,47]}},
-     {t:'Der Sechser lässt sich fallen und zieht einen Stürmer mit.',w:{5:[21,32]},g:{0:[24,29]}},
-     {t:'Damit ist der Innenverteidiger frei. Flacher Pass vom Goalie.',b:[15,18.5]},
-     {t:'Er dribbelt an und spielt durch die erste Linie. Aufbau gelungen.',w:{1:[27,17],6:[50,24]},b:[48,24]}]},
- {t:'Abseitsfalle: was der Schiri sieht',k:'Regeln',d:'0:55',x:'Das Timing der Viererkette entscheidet.',
-  wir:[[6,32],[22,12],[22,25],[22,39],[22,52],[42,26]],geg:[[25,32],[50,34],[44,12],[44,52]],b:[48.5,36],
-  z:[{t:'Der Stürmer lauert neben der Viererkette. Noch ist alles erlaubt.',l:22},
-     {t:'Kurz vor dem Pass rückt die ganze Kette gemeinsam hoch.',w:{1:[33,12],2:[33,25],3:[33,39],4:[33,52]},l:33},
-     {t:'Jetzt kommt der Pass. Genau in diesem Moment schaut der Schiri auf die Linie.',b:[36,34],l:33},
-     {t:'Der Stürmer steht näher am Tor als Ball und Kette: Abseits.',b:[26.5,33.5],l:33}]},
- {t:'Die Raute im Mittelfeld',k:'Taktik',d:'1:05',x:'Vier Mittelfeldspieler, vier Aufgaben.',
-  wir:[[34,32],[47,18],[47,46],[60,32],[74,24],[74,40],[18,12],[15,25],[15,39],[18,52]],geg:[[55,10],[55,26],[55,38],[55,54]],b:[36,34],
-  z:[{t:'Unten der Sechser: Er sichert ab und verteilt die Bälle.'},
-     {t:'Links und rechts die Achter: Sie ziehen den Gegner nach aussen.',w:{1:[48,13],2:[48,51]},g:{1:[54,19],2:[54,45]}},
-     {t:'Oben der Zehner: Er bekommt den Ball im freien Raum dazwischen.',b:[60,34]},
-     {t:'Die Stürmer laufen auseinander, der Zehner spielt steil.',w:{4:[86,18],5:[84,46]},b:[84.5,20]}]},
- {t:'FC Baden: Umschalten nach Ballgewinn',k:'Clubs',d:'0:59',x:'Drei Pässe bis zum Abschluss.',
-  wir:[[30,32],[34,16],[34,48],[46,24],[50,46],[56,32]],geg:[[39,36],[48,14],[46,38],[62,18],[64,44],[96,32]],b:[34,33],
-  z:[{t:'Der Gegner greift an, viele seiner Spieler sind aufgerückt.'},
-     {t:'Ballgewinn. Der erste Pass geht sofort nach vorne.',w:{0:[34,30]},b:[47.5,25.5]},
-     {t:'Zweiter Pass in die Mitte, die Flügel starten durch.',b:[58,33],w:{4:[72,54],1:[56,8]}},
-     {t:'Dritter Pass in den Lauf, Abschluss. Der Gegner kommt zu spät.',w:{4:[86,42],5:[74,30]},b:[87.5,40]}]},
- {t:'Handspiel: was ist strafbar?',k:'Regeln',d:'0:44',x:'Die Regel 12 in 44 Sekunden.',
-  wir:[[5,32],[11,26],[12,40],[24,32]],geg:[[26,18],[15.5,33],[34,40]],b:[24.5,19],
-  z:[{t:'Flanke in den Strafraum, der Ball fliegt zum Verteidiger.'},
-     {t:'Arm eng am Körper: normalerweise kein strafbares Handspiel.',b:[12.6,24.6]},
-     {t:'Arm abgespreizt, der Körper wird unnatürlich grösser: strafbar.',w:{1:[11,28]},b:[13,27]},
-     {t:'Das war im Strafraum. Es gibt Penalty.',b:[11,32],w:{0:[2,32],1:[24,24],2:[24,42],3:[26,30]},g:{1:[18,32],0:[27,19]}}]}
-];
 const UEBUNGEN=[
  {t:'Rondo 4 gegen 1',a:'E- bis D-Junioren',m:'15 Min.',x:'Ballsicherheit und Freilaufen unter Druck.'},
  {t:'Pressing-Spiel 6 gegen 6',a:'C-Junioren',m:'20 Min.',x:'Gemeinsam anlaufen, Passwege zustellen, Ball erobern.'},
  {t:'Aufbau über den Goalie',a:'B- bis A-Junioren',m:'25 Min.',x:'Flach rausspielen gegen hohes Pressing.'},
  {t:'Abschluss nach Flanke',a:'Aktive',m:'20 Min.',x:'Laufwege im Strafraum: erster Pfosten, zweiter Pfosten, Rückraum.'}
 ];
-const CLUBS={'FC Aarau':['Spielaufbau über den Goalie','Pressing gegen Dreierkette','Standards: die kurze Ecke','Umschalten nach Ballverlust','Die Rolle der Achter'],'Grasshopper Club':['Das 3-4-3 im Ballbesitz','Flügelspiel und Hinterlaufen'],'FC Zürich':['Hohes Pressing im Derby','Konter über die Seiten','Der Sechser als Taktgeber'],'FC Baden':['Umschalten nach Ballgewinn','Kompakt im 4-4-2'],'FC Wettingen':['Lange Bälle und zweite Bälle']};
 const REGELN=[
  {q:'Gibt es Abseits beim Einwurf?',a:'Nein. Beim Einwurf gibt es kein Abseits.'},
  {q:'Rückpass mit dem Kopf: Darf der Goalie den Ball in die Hand nehmen?',a:'Ja. Verboten ist nur der absichtliche Pass mit dem Fuss.'},
@@ -87,13 +46,13 @@ const PRUEFUNG=[
  {n:'Elias Brunner',c:'SV Muster',t:'gestern',note:'Unter 18: Eltern haben bestätigt.',bg:'#E4E8E2'}
 ];
 const ABOS=[
- {n:'Fan',p:'Gratis',e:'',l:['Alle Taktiken und Clubanalysen','Übungen als PDF','Im Transfermarkt suchen'],k:'Gratis starten',h:'#warteliste'},
+ {n:'Fan',p:'Gratis',e:'',l:['Alle Taktiken und dein eigenes Board','Übungen als PDF','Im Transfermarkt suchen'],k:'Gratis starten',h:'#warteliste'},
  {n:'Spielerprofil',p:'CHF 5',e:'einmalig',l:['Dein Profil im Transfermarkt','Bild von uns geprüft','Verifiziert mit Registriernummer','Für die ersten 100 gratis'],k:'Profil erstellen',h:'#registrieren',plan:'profil'},
  {n:'Profil Plus',p:'CHF 5',e:'pro Monat',l:['Alles vom Spielerprofil','Statistiken automatisch','Eigene Highlight-Clips','Oben in der Suche','Monatlich kündbar'],k:'Abo starten',h:'#registrieren',plan:'plus',top:1}
 ];
 
 /* ---------- Zustand ---------- */
-const S={takt:0,filter:'Alle',club:'FC Aarau',regel:{},pos:'Alle',liga:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
+const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
 const merken=()=>{try{window.claude?.hot?.snapshot?.(()=>({...S,photo:null}))}catch(e){}};
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(ruhig) document.documentElement.classList.add('ruhig');
@@ -113,44 +72,143 @@ const karte=p=>`<a class="trikot" href="#spieler-${p.id}">${trikot(p)}<div><h3>$
 const figur=()=>`<svg width="70" height="86" viewBox="0 0 70 86" aria-hidden="true"><circle cx="35" cy="30" r="17" fill="#33513a"/><path d="M2 86c4-24 16-34 33-34s29 10 33 34z" fill="#33513a"/></svg>`;
 
 /* ---------- Taktikboard ---------- */
-let schritt=0, uhr=0;
-function stand(tk,s){
- const w=tk.wir.map(p=>p), g=tk.geg.map(p=>p); let b=tk.b, l=null;
- for(let i=0;i<=s;i++){const z=tk.z[i]; for(const k in z.w||{}) w[k]=z.w[k]; for(const k in z.g||{}) g[k]=z.g[k]; if(z.b) b=z.b; l=z.l??null;}
- return {w,g,b,l};
+// B = was gerade auf dem Feld steht. Bewegung läuft über die Zeit, damit der Ball den Spielern folgt.
+const B={art:'',w:[],g:[],ball:null,ref:null,schritt:0,lauf:0,spielt:false,wart:0,spur:[],zug:null};
+const kopie=l=>l.map(p=>[p[0],p[1]]);
+const hoch=()=>innerWidth<=700;                       // Handy: Feld steht hochkant
+const P=p=>hoch()?[p[1],100-p[0]]:[p[0],p[1]];
+const ZP=(x,y)=>hoch()?[100-y,x]:[x,y];
+const wo=(r,w=B.w,g=B.g)=>{ if(Array.isArray(r)) return r; const i=+r.slice(1), p=r[0]=='w'?w[i]:g[i]; return r[0]=='w'?[p[0]+2.3,p[1]+1.3]:[p[0]-2.3,p[1]+1.3]; };
+const tk=()=>TAKTIKEN[S.takt];
+function endstand(t,n){ // Positionen nach Schritt n (-1 = Startelf)
+ const w=t.e.map(p=>[p[2],p[3]]), g=kopie(t.geg); let r=t.ball;
+ for(let i=0;i<=n;i++){const z=t.z[i]; for(const k in z.w||{}) w[k]=[...z.w[k]]; for(const k in z.g||{}) g[k]=[...z.g[k]]; if(z.ab) r=z.ab; if(z.b) r=z.b.at(-1);}
+ return {w,g,r};
 }
-const ort=p=>`transform:translate(${p[0]}px,${p[1]}px)`;
-function board(){
- const tk=TAKTIKEN[S.takt], s=stand(tk,schritt);
- return `<svg viewBox="-3.5 -1 107 66" role="img" aria-label="Taktikboard: ${esc(tk.t)}">
- <g fill="none" stroke="#fff" stroke-width=".55"><rect width="100" height="64"/><path d="M50 0v64M0 13.5h15.5v37H0M0 23h5.5v18H0M100 13.5H84.5v37H100M100 23h-5.5v18h5.5M0 28h-2.5v8H0M100 28h2.5v8H100M15.5 25.5a8.6 8.6 0 0 1 0 13M84.5 25.5a8.6 8.6 0 0 0 0 13"/><circle cx="50" cy="32" r="8.6"/></g>
- <g fill="#fff"><circle cx="50" cy="32" r=".7"/><circle cx="11" cy="32" r=".7"/><circle cx="89" cy="32" r=".7"/></g>
- <line id="abseits" y1="0" y2="64" stroke="#ffe11f" stroke-width=".9" stroke-dasharray="2 1.2" x1="0" x2="0" style="transition:transform 1s,opacity .3s;transform:translateX(${s.l||0}px);opacity:${s.l?1:0}"/>
- ${s.g.map((p,i)=>`<g class="sp" id="g${i}" style="${ort(p)}"><ellipse cx=".7" cy="1" rx="2.7" ry="2.6" fill="#062c08" opacity=".4"/><circle r="2.5" fill="#fff" stroke="#0a1138" stroke-width=".5"/></g>`).join('')}
- ${s.w.map((p,i)=>`<g class="sp" id="w${i}" style="${ort(p)}"><ellipse cx=".7" cy="1" rx="2.7" ry="2.6" fill="#062c08" opacity=".4"/><circle r="2.5" fill="#0a1138" stroke="#fff" stroke-width=".5"/></g>`).join('')}
- <g class="sp" id="b" style="${ort(s.b)}"><circle r="1.45" fill="#ffe11f" stroke="#0a1138" stroke-width=".45"/></g></svg>`;
+function feld(titel,team,farbe,gegnerFarbe,ziehen){
+ const h=hoch(), r=h?2.7:2.5, gf=gegnerFarbe||'#fff', q=(x,y)=>P([x,y]).join(' '), kreis=(x,y,rr)=>{const [a,b]=P([x,y]);return `<circle cx="${a}" cy="${b}" r="${rr}"/>`;};
+ const kasten=(x,t,b)=>`M${q(x,32-b/2)}L${q(x+t,32-b/2)}L${q(x+t,32+b/2)}L${q(x,32+b/2)}`, bogen=(x,s)=>`M${q(x,25.5)}Q${q(x+s*6.5,32)} ${q(x,38.5)}`;
+ return `<svg id="svg" viewBox="${h?'-1 -3.5 66 107':'-3.5 -1 107 66'}" role="group" aria-label="Taktikboard: ${esc(titel)}">
+ <g fill="none" stroke="#fff" stroke-width=".5"><path d="${kasten(0,100,64)}ZM${q(50,0)}L${q(50,64)}${kasten(0,15.5,37)}${kasten(0,5.5,18)}${kasten(100,-15.5,37)}${kasten(100,-5.5,18)}${kasten(0,-2.5,8)}${kasten(100,2.5,8)}${bogen(15.5,1)}${bogen(84.5,-1)}"/>${kreis(50,32,8.6)}</g>
+ <g fill="#fff">${kreis(50,32,.7)}${kreis(11,32,.7)}${kreis(89,32,.7)}</g><g id="flaeche"></g><g id="spur"></g>
+ <g id="gegner">${B.g.map((p,i)=>`<g class="sp" data-sp="g${i}"><ellipse cx=".6" cy=".9" rx="${r+.2}" ry="${r}" fill="#062c08" opacity=".4"/><circle r="${r-.1}" fill="${gf}" stroke="${gf=='#fff'?'#0a1138':'#fff'}" stroke-width=".45"/></g>`).join('')}</g>
+ ${B.w.map((p,i)=>`<g class="sp ${ziehen?'zieh':''}" data-sp="w${i}" ${ziehen?`tabindex="0" role="button" aria-label="${esc(team[i][1])} verschieben, mit den Pfeiltasten"`:''}><circle r="${r+1.8}" fill="transparent"/><ellipse cx=".6" cy=".9" rx="${r+.2}" ry="${r}" fill="#062c08" opacity=".4"/><circle r="${r}" fill="${farbe[0]}" stroke="${farbe[1]}" stroke-width=".55"/><text class="nr" y=".85" font-size="${String(team[i][0]).length>2?1.7:2.4}" fill="${farbe[2]||farbe[1]}">${team[i][0]}</text><text class="nm" y="${r+2.3}" font-size="${h?2.35:1.95}">${esc(team[i][1])}</text></g>`).join('')}
+ <g class="sp" data-sp="b"><circle r="1.35" fill="#ffe11f" stroke="#0a1138" stroke-width=".45"/></g></svg>`;
 }
-const taktText=()=>TAKTIKEN[S.takt].z[schritt].t;
-function taktTeil(mitFilter){
- const f=mitFilter?S.filter:'Alle';
- return `<div id="takt" class="auf-rasen">${mitFilter?`<div class="reihe" role="group" aria-label="Taktiken filtern" style="margin-bottom:22px">${['Alle','Taktik','Clubs','Regeln'].map(k=>`<button class="chip ${f==k?'on':''}" data-filter="${k}" aria-pressed="${f==k}">${k}</button>`).join('')}</div>`:''}
- <div class="takt"><div class="liste">${TAKTIKEN.map((t,i)=>f=='Alle'||t.k==f?`<button data-takt="${i}" class="${S.takt==i?'on':''}" aria-pressed="${S.takt==i}"><b>${t.t}</b><span class="klein">${t.d}</span><small>${t.x}</small></button>`:'').join('')}</div>
- <div class="board"><div id="brett">${board()}</div>
-  <div class="ansagen"><p id="satz" aria-live="polite">${taktText()}</p><button class="btn gelb" id="spielen">Abspielen</button></div>
-  <div class="punkte">${TAKTIKEN[S.takt].z.map((z,i)=>`<button data-schritt="${i}" class="${i<=schritt?'on':''}" aria-label="Schritt ${i+1}"></button>`).join('')}</div>
-  <p class="klein">Navy sind wir, Weiss ist der Gegner, Gelb ist der Ball. Das fertige Video kommt später dazu.</p></div></div></div>`;
+function male(){
+ if(!$('#svg')) return;
+ const setz=(k,p)=>{const e=$(`[data-sp="${k}"]`); if(e){const [x,y]=P(p); e.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)})`);}};
+ B.w.forEach((p,i)=>setz('w'+i,p)); B.g.forEach((p,i)=>setz('g'+i,p)); if(B.ball) setz('b',B.ball);
+ const q=p=>P(p).map(v=>v.toFixed(2)).join(' ');
+ let f=''; const z=B.art=='famos'?tk().z[B.schritt]:{};
+ if(z.f) f+=`<polygon points="${z.f.map(i=>q(B.w[i])).join(' ')}" fill="#ffe11f" fill-opacity=".26" stroke="#ffe11f" stroke-width=".4" stroke-linejoin="round"/>`;
+ if(z.l){f+=`<path d="M${q([z.l,0])}L${q([z.l,64])}" stroke="#ffe11f" stroke-width=".7" stroke-dasharray="1.8 1.2"/>`;}
+ (z.m||[]).forEach(([a,b])=>f+=`<path d="M${q(B.w[a])}L${q(B.g[b])}" stroke="#ffe11f" stroke-width=".6"/>`);
+ (z.r||[]).forEach(i=>{const [x,y]=P(B.w[i]);f+=`<circle cx="${x}" cy="${y}" r="4.3" fill="none" stroke="#ffe11f" stroke-width=".7"/>`;});
+ $('#flaeche').innerHTML=f;
+ $('#spur').innerHTML=B.spur.map(s=>{const p=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]);return `<path d="M${q(s.a)}L${q(s.b)}" fill="none" stroke="${s.pass?'#ffe11f':'#fff'}" stroke-opacity="${s.pass?.9:.6}" stroke-width="${s.pass?.45:.4}" ${s.pass||p<1?'':'stroke-dasharray="1.2 1"'}/>`}).join('');
 }
-function zeige(n){
- schritt=n; const s=stand(TAKTIKEN[S.takt],n); if(!$('#brett')) return;
- s.w.forEach((p,i)=>$('#w'+i).style=ort(p)); s.g.forEach((p,i)=>$('#g'+i).style=ort(p)); $('#b').style=ort(s.b);
- const a=$('#abseits'); a.style.opacity=s.l?1:0; if(s.l) a.style.transform=`translateX(${s.l}px)`;
- $('#satz').textContent=taktText(); $$('.punkte button').forEach((b,i)=>b.classList.toggle('on',i<=n));
+// Lässt alle Punkte von hier zum Ziel gleiten. weg = Stationen des Balls
+function gleite(ziel,weg,dauer,fertig){
+ cancelAnimationFrame(B.lauf);
+ const w0=kopie(B.w), g0=kopie(B.g), b0=B.ball?[...B.ball]:null, von=B.ref, n=weg.length, t0=performance.now();
+ B.spur=[];
+ if(ruhig) dauer=1;
+ const bild1=t=>{
+  const p=klemm((t-t0)/dauer), k=weich(klemm(p/(n>1?.72:.85)));
+  B.w=w0.map((a,i)=>[a[0]+(ziel.w[i][0]-a[0])*k,a[1]+(ziel.w[i][1]-a[1])*k]);
+  B.g=g0.map((a,i)=>[a[0]+(ziel.g[i][0]-a[0])*k,a[1]+(ziel.g[i][1]-a[1])*k]);
+  B.spur=ziel.pfeile?w0.map((a,i)=>({a,b:B.w[i]})).filter((s,i)=>Math.hypot(ziel.w[i][0]-s.a[0],ziel.w[i][1]-s.a[1])>4):[];
+  if(b0){
+   if(!n) B.ball=von?wo(von):b0;
+   else { const h=Math.min(n-1,Math.floor(p*n)), l=klemm((p*n-h-.25)/.75), a=h?wo(weg[h-1]):(von?wo(von):b0), z=wo(weg[h]);
+    B.ball=[a[0]+(z[0]-a[0])*l,a[1]+(z[1]-a[1])*l];
+    for(let i=0;i<=h;i++) B.spur.push({a:i?wo(weg[i-1]):(von?wo(von):b0),b:i<h?wo(weg[i]):B.ball,pass:1}); }
+  }
+  male();
+  if(p<1) B.lauf=requestAnimationFrame(bild1); else { if(n) B.ref=weg[n-1]; fertig&&fertig(); }
+ };
+ B.lauf=requestAnimationFrame(bild1);
 }
-function halt(){clearInterval(uhr);uhr=0;const k=$('#spielen');if(k)k.textContent='Abspielen';}
+function halt(){ clearTimeout(B.wart); cancelAnimationFrame(B.lauf); B.spielt=false; const k=$('#spielen'); if(k) k.textContent=B.art=='eigen'?'Angriff abspielen':'Abspielen'; }
+
+/* Berühmte Taktiken */
+function setzeFamos(n){ B.art='famos'; B.schritt=n; const s=endstand(tk(),n); B.w=s.w; B.g=s.g; B.ref=s.r; B.ball=wo(s.r); B.spur=[]; }
+function text(n){ $('#satz').textContent=tk().z[n].t; $$('.punkte button').forEach((b,i)=>b.classList.toggle('on',i<=n)); }
+function schrittZu(n,danach){
+ const z=tk().z[n], s=endstand(tk(),n); B.schritt=n; text(n);
+ if(z.ab){B.ref=z.ab;}
+ gleite({w:s.w,g:s.g,pfeile:true},z.b||[],1500+650*(z.b||[]).length,danach);
+}
 function spiele(){
- halt(); zeige(0); $('#spielen').textContent='Stopp';
- uhr=setInterval(()=>{ if(!$('#brett')) return halt(); if(schritt<TAKTIKEN[S.takt].z.length-1) zeige(schritt+1); else halt(); },2600);
+ halt(); B.spielt=true; $('#spielen').textContent='Stopp'; setzeFamos(-1); B.schritt=0; male();
+ const weiter=n=>schrittZu(n,()=>{ if(n<tk().z.length-1) B.wart=setTimeout(()=>B.spielt&&weiter(n+1),ruhig?3000:1700); else halt(); });
+ weiter(0);
 }
+function taktTeil(mitFilter){
+ const f=mitFilter?S.filter:'Alle', t=tk(); setzeFamos(0);
+ return `<div id="takt" class="auf-rasen">${mitFilter?`<div class="reihe" role="group" aria-label="Taktiken filtern" style="margin-bottom:22px">${['Alle','Modern','Klassiker'].map(k=>`<button class="chip ${f==k?'on':''}" data-filter="${k}" aria-pressed="${f==k}">${k}</button>`).join('')}</div>`:''}
+ <div class="takt"><div class="liste">${TAKTIKEN.map((x,i)=>f=='Alle'||x.k==f?`<button data-takt="${i}" class="${S.takt==i?'on':''}" aria-pressed="${S.takt==i}"><b>${x.t}</b><small>${x.c} ${x.j}</small></button>`:'').join('')}</div>
+ <div class="board"><h3 class="titel">${t.t}: ${t.c} ${t.j}</h3><div id="brett">${feld(t.t,t.e,t.farbe,t.gegner)}</div>
+  <div class="ansagen"><p id="satz" aria-live="polite">${t.z[0].t}</p><button class="btn gelb" id="spielen">Abspielen</button></div>
+  <div class="punkte">${t.z.map((z,i)=>`<button data-schritt="${i}" class="${i<=0?'on':''}" aria-label="Schritt ${i+1}"></button>`).join('')}</div>
+  <p class="klein">${t.i}</p></div></div></div>`;
+}
+
+/* Eigenes Board: Formation, Spielstil und Rollen ändern, Punkte ziehen */
+const LEER=()=>({f:'4-3-3',stil:'Ausgewogen',ball:true,geg:true,off:{},...STILE.Ausgewogen});
+function eigenLaden(){ let b=null; try{b=JSON.parse(localStorage.getItem('tactico-board'));}catch(e){} S.brett={...LEER(),...(S.brett||b||{})}; if(!FORMATIONEN[S.brett.f]) S.brett=LEER(); }
+const eigenSpeichern=()=>{try{localStorage.setItem('tactico-board',JSON.stringify(S.brett));}catch(e){} merken();};
+const nummern=f=>{const frei={TW:[1],RV:[2],RAV:[2],LV:[3],LAV:[3],IV:[4,5,15],ZDM:[6,16],ZM:[8,14,18],ZOM:[10],RF:[7],RM:[7],LF:[11],LM:[11],ST:[9,19]};const z={};return FORMATIONEN[f].map(([n])=>{z[n]=(z[n]??-1)+1;return [frei[n][z[n]],n];});};
+function eigenZiel(mitBall=S.brett.ball){
+ const o=S.brett, k=(mitBall?'m':'o')+o.f;
+ const w=aufstellung(o.f,o,mitBall).map((p,i)=>{const d=o.off[k+i]||[0,0];return [klemm(p[0]+d[0],1,99),klemm(p[1]+d[1],1,63)];});
+ const g=o.geg?aufstellung('4-4-2',{...STILE.Ausgewogen,linie:mitBall?35:50},!mitBall).map(p=>[100-p[0],64-p[1]]):[];
+ // Kein Gegner steht genau auf einem von uns
+ g.forEach(a=>w.forEach(b=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy);if(l<5.5){a[0]=klemm(a[0]+(dx||1)/(l||1)*(5.5-l),1,99);a[1]=klemm(a[1]+dy/(l||1)*(5.5-l),1,63);}}));
+ return {w,g};
+}
+const finde=(...n)=>{for(const x of n){const i=FORMATIONEN[S.brett.f].findIndex(p=>p[0]==x);if(i>=0)return 'w'+i;}return 'w1';};
+const ballOrt=m=>m?finde('ZDM','ZM'):S.brett.geg?'g6':finde('IV');
+function setzeEigen(){ B.art='eigen'; const s=eigenZiel(); B.w=s.w;B.g=s.g;B.ref=ballOrt(S.brett.ball);B.ball=wo(B.ref);B.spur=[]; }
+function umbau(){ // Regler oder Rolle geändert: Punkte gleiten an den neuen Ort
+ halt(); const z=eigenZiel(); if(z.g.length!=B.g.length) return brettNeu(); gleite(z,[ballOrt(S.brett.ball)],650); $('#tipps').innerHTML=tipps(); $('#stile').innerHTML=stile(); eigenSpeichern();
+}
+function brettNeu(){ halt(); setzeEigen(); $('#brett').innerHTML=feld('Eigene Aufstellung',nummern(S.brett.f),['#0a1138','#fff'],null,true); male(); $('#tipps').innerHTML=tipps(); $('#stile').innerHTML=stile(); eigenSpeichern(); }
+function eigenSpielen(){
+ halt(); const o=S.brett; B.spielt=true; $('#spielen').textContent='Stopp';
+ gleite(eigenZiel(false),[ballOrt(false)],900,()=>{ B.wart=setTimeout(()=>{
+  o.ball=true; phaseZeigen(); const z=eigenZiel(true), st=+finde('ST').slice(1);
+  gleite(z,[finde('IV'),finde('ZDM','ZM'),finde('ZOM','LF','LM','LAV'),'w'+st],3600,()=>{ const s=eigenZiel(true); s.w[st]=[90,30]; gleite({...s,pfeile:true},['w'+st,[101,32]],1500,()=>{halt();eigenSpeichern();}); });
+ },900); });
+}
+const phaseZeigen=()=>$$('[data-phase]').forEach(b=>{const a=(b.dataset.phase=='mit')==S.brett.ball;b.classList.toggle('on',a);b.setAttribute('aria-pressed',a);});
+function tipps(){
+ const o=S.brett,l=[];
+ l.push(o.linie>=70?'<b>Hohe Linie:</b> viel Druck, aber viel Raum hinter der Abwehr.':o.linie<=30?'<b>Tiefe Linie:</b> hinten sicher, dafür ist der Weg zum Tor lang.':'<b>Mittlere Linie:</b> ausgewogen zwischen Druck und Sicherheit.');
+ l.push(o.laenge<=30?'<b>Kompakt:</b> gut fürs Gegenpressing, wenig Anspiele in die Tiefe.':o.laenge>=70?'<b>Weite Abstände:</b> gut für Konter, im Mittelfeld entstehen Lücken.':o.breite>=75?'<b>Breites Spiel:</b> zieht den Gegner auseinander, bei Ballverlust ist die Mitte offen.':o.breite<=35?'<b>Enges Spiel:</b> stark im Zentrum, über aussen verwundbar.':'<b>Abstände:</b> kurze Wege und trotzdem Platz zum Passen.');
+ l.push(o.sechs=='fallen'?'<b>Sechser zwischen den Verteidigern:</b> ein Mann mehr im Spielaufbau.':o.st=='falsch'?'<b>Falsche Neun:</b> Überzahl im Mittelfeld, die Flügel müssen in die Tiefe.':o.av=='invers'?'<b>Inverse Aussenverteidiger:</b> mehr Kontrolle im Zentrum, die Flügel sind auf sich gestellt.':o.av=='offensiv'?'<b>Offensive Aussenverteidiger:</b> Überzahl am Flügel, hinten bleiben wenige.':'<b>Klassische Rollen:</b> jeder bleibt nah an seiner Position.');
+ return l.map(x=>`<li>${x}</li>`).join('');
+}
+const stile=()=>Object.keys(STILE).map(k=>`<button class="chip ${S.brett.stil==k?'on':''}" data-stil="${k}" aria-pressed="${S.brett.stil==k}">${k}</button>`).join('');
+function eigen(){
+ eigenLaden(); setzeEigen(); const o=S.brett;
+ const regler=(k,n,a,b)=>`<label class="regler"><span>${n}</span><input type="range" id="t-${k}" min="0" max="100" step="1" value="${o[k]}"><span class="enden"><i>${a}</i><i>${b}</i></span></label>`;
+ const rolle1=(k,n,l)=>`<label class="f">${n}<select id="t-${k}">${l.map(([v,t])=>`<option value="${v}" ${o[k]==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ return seite('Dein Board','Du bist der Trainer. Wähle Formation und Spielstil oder zieh die Spieler dorthin, wo du sie haben willst.',`<div class="wahlzeile auf-rasen"><label class="f">Formation<select id="t-f">${Object.keys(FORMATIONEN).map(f=>`<option ${f==o.f?'selected':''}>${f}</option>`).join('')}</select></label><div class="stilwahl"><b>Spielstil</b><div id="stile">${stile()}</div></div></div><div class="eigen">
+ <div class="karte steuer"><div class="g g2x">${rolle1('av','Aussenverteidiger',[['klassisch','Klassisch'],['invers','Invers'],['offensiv','Offensiv']])}${rolle1('st','Stürmer',[['ziel','Zielspieler'],['falsch','Falsche Neun']])}${rolle1('sechs','Sechser',[['halten','Sichert ab'],['fallen','Fällt zurück']])}</div>
+  ${regler('linie','Abwehrlinie','Tief','Hoch')}${regler('breite','Breite','Eng','Breit')}${regler('laenge','Abstände','Kompakt','Weit')}
+  <label class="check"><input type="checkbox" id="t-geg" ${o.geg?'checked':''}> Gegner anzeigen (4-4-2)</label></div>
+ <div class="board"><div class="reihe zwischen" style="margin-bottom:14px"><div class="reihe auf-rasen" role="group" aria-label="Spielphase"><button class="chip ${o.ball?'on':''}" data-phase="mit" aria-pressed="${o.ball}">Mit Ball</button><button class="chip ${o.ball?'':'on'}" data-phase="ohne" aria-pressed="${!o.ball}">Gegen den Ball</button></div><button class="btn gelb" id="spielen">Angriff abspielen</button></div>
+  <div id="brett">${feld('Eigene Aufstellung',nummern(o.f),['#0a1138','#fff'],null,true)}</div>
+  <ul id="tipps">${tipps()}</ul><button class="btn linie" id="board-leer">Zurücksetzen</button></div></div>`);
+}
+// Ziehen mit Maus oder Finger
+const zieh=(i,x,y)=>{ const o=S.brett,k=(o.ball?'m':'o')+o.f+i, a=aufstellung(o.f,o,o.ball)[i]; B.w[i]=[klemm(x,1,99),klemm(y,1,63)]; o.off[k]=[B.w[i][0]-a[0],B.w[i][1]-a[1]]; if(B.ref&&!Array.isArray(B.ref)) B.ball=wo(B.ref); male(); };
+document.addEventListener('pointerdown',e=>{ const s=e.target.closest?.('.zieh'); if(!s) return; if(B.spielt||B.art!='eigen'){halt();} cancelAnimationFrame(B.lauf); B.spur=[]; const ziel=eigenZiel(); if(B.ref&&Array.isArray(B.ref)) B.ref=ballOrt(S.brett.ball); B.w=ziel.w;B.g=ziel.g; B.zug=+s.dataset.sp.slice(1); s.setPointerCapture(e.pointerId); s.classList.add('greift'); s.focus({preventScroll:true}); male(); e.preventDefault(); });
+document.addEventListener('pointermove',e=>{ if(B.zug===null) return; const m=$('#svg').getScreenCTM().inverse(), p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m); zieh(B.zug,...ZP(p.x,p.y)); });
+for(const t of ['pointerup','pointercancel']) document.addEventListener(t,()=>{ if(B.zug===null) return; B.zug=null; $$('.greift').forEach(x=>x.classList.remove('greift')); eigenSpeichern(); });
+document.addEventListener('keydown',e=>{ const s=e.target.closest?.('.zieh'), d={ArrowUp:[0,-2],ArrowDown:[0,2],ArrowLeft:[-2,0],ArrowRight:[2,0]}[e.key]; if(!s||!d) return; e.preventDefault(); halt(); const i=+s.dataset.sp.slice(1), [x,y]=P(B.w[i]); zieh(i,...ZP(x+d[0],y+d[1])); eigenSpeichern(); });
 
 /* ---------- Startseite ---------- */
 function start(){
@@ -165,11 +223,11 @@ function start(){
   ${ruhig?'':ansage()}
  </div></section>
 
- <section class="teil"><div class="w"><div class="kopf"><h2>Taktiken, die man sofort versteht</h2><p>Wähle eine Taktik und schau zu, wie sie Schritt für Schritt funktioniert.</p></div>${taktTeil(false)}</div></section>
+ <section class="teil"><div class="w"><div class="kopf"><h2>Die berühmtesten Taktiken</h2><p>Von Cruyffs Holland bis zu Barça heute. Wähle eine aus und schau zu, wie sie funktioniert.</p></div>${taktTeil(false)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Und wie würdest du spielen?</h3><p>Stell deine eigene Elf auf, ändere Rollen und Spielstil.</p></div><a class="btn navy" href="#board">Dein Board öffnen</a></div></div></section>
 
  <section class="teil weiss"><div class="w zwei">
-  <div><h2>Wie spielt dein Club?</h2><p>Wir zeichnen die Taktik nach, von der Super League bis zum Regionalfussball.</p>
-   <div class="zeilen">${Object.keys(CLUBS).slice(0,4).map(c=>`<div class="zeile"><h3>${c}</h3><span>${CLUBS[c].length} Analysen</span></div>`).join('')}</div><a class="btn navy" href="#clubs">Alle Clubs</a></div>
+  <div><h2>Die grossen Teams</h2><p>Jedes Team steht für eine Idee, die den Fussball verändert hat.</p>
+   <div class="zeilen">${['falsche-neun','konter','zentrum','gegenpressing'].map(id=>TAKTIKEN.find(t=>t.id==id)).map(t=>`<a class="zeile" href="#taktik-${t.id}"><h3>${t.c} ${t.j}</h3><span>${t.t}</span></a>`).join('')}</div><a class="btn navy" href="#clubs">Alle Clubs</a></div>
   <div><h2>Dein nächstes Training</h2><p>Fertige Übungen für Juniorentrainer, gratis als PDF.</p>
    <div class="zeilen">${UEBUNGEN.map(e=>`<div class="zeile"><h3>${e.t}</h3><span>${e.m}</span></div>`).join('')}</div><a class="btn navy" href="#coaching">Alle Übungen</a></div>
  </div></section>
@@ -243,10 +301,12 @@ let dran=0; const anstoss=()=>{ if(!dran) dran=requestAnimationFrame(()=>{dran=0
 
 /* ---------- Unterseiten ---------- */
 const seite=(t,v,inhalt)=>`<section class="seite"><div class="w"><h1>${t}</h1>${v?`<p class="vor">${v}</p>`:''}${inhalt}</div></section>`;
-const taktiken=()=>seite('Taktiken','Such dir eine Taktik aus und spiel sie am Board ab.',taktTeil(true));
+const taktiken=()=>seite('Taktiken','Zehn Ideen, die den Fussball geprägt haben. Spiel sie am Board ab oder bau deine eigene.',`${taktTeil(true)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Dein Board</h3><p>Formation, Spielstil und Rollen ändern, Spieler frei verschieben.</p></div><a class="btn navy" href="#board">Selbst aufstellen</a></div>`);
 const abo=()=>seite('Abonnement','Drei Tickets, keine versteckten Kosten. Die Preise sind ein Vorschlag und noch nicht fix.',tickets());
-const clubs=()=>seite('Clubs','Wir zeichnen die Taktik am Board nach, ohne TV-Bilder. Von der Super League bis zum Regionalfussball.',`<div id="clubteil" class="karte"><div class="reihe">${Object.keys(CLUBS).map(c=>`<button class="chip ${S.club==c?'on':''}" data-club="${c}" aria-pressed="${S.club==c}">${c}</button>`).join('')}<button class="chip" style="border-style:dashed" data-toast="Danke! Vorschläge sammeln wir ab dem Start.">Club vorschlagen</button></div>
- <h2 style="margin:32px 0 18px">${S.club}</h2>${CLUBS[S.club].map((t,i)=>`<div class="zeile"><h3>${t}</h3><span>${['1:12','0:58','1:04','0:49','1:20'][i]} Min.</span></div>`).join('')}<p class="klein" style="margin-top:14px">Beispieltitel, die Videos kommen zum Start.</p></div>`);
+const mini=t=>`<svg viewBox="-1 -1 102 66" aria-hidden="true"><rect width="100" height="64" fill="#2c8526"/><g fill="none" stroke="#fff" stroke-width=".7"><path d="M0 0H100V64H0ZM50 0V64M0 13.5H15.5V50.5H0M100 13.5H84.5V50.5H100"/><circle cx="50" cy="32" r="8.6"/></g>${t.e.map(p=>`<circle cx="${p[2]}" cy="${p[3]}" r="3.2" fill="${t.farbe[0]}" stroke="${t.farbe[1]}" stroke-width=".8"/>`).join('')}</svg>`;
+const clubs=()=>{ const namen=[...new Set(TAKTIKEN.map(t=>t.c))];
+ return seite('Clubs','Die grossen Teams und ihre Taktik. Tippe auf eine Taktik und sie läuft am Board ab.',`<div class="g gross">${namen.map(c=>{const l=TAKTIKEN.filter(t=>t.c==c);return `<div class="karte club">${mini(l[0])}<h3>${c}</h3>${l.map(t=>`<a href="#taktik-${t.id}"><b>${t.t}</b><span>${t.j}</span></a>`).join('')}</div>`}).join('')}</div>
+ <div class="karte reihe zwischen" style="margin-top:20px"><div><h3>Welches Team fehlt?</h3><p>Sag uns, welche Taktik wir als Nächstes erklären sollen.</p></div><button class="btn navy" data-toast="Danke! Vorschläge sammeln wir ab dem Start.">Team vorschlagen</button></div>`); };
 const coaching=()=>seite('Coaching','Übungen für Juniorentrainer. Jedes PDF zeigt Aufbau, Ablauf und Coaching-Punkte.',`<div class="karte">${UEBUNGEN.map(e=>`<div class="zeile"><div><h3>${e.t}</h3><p>${e.x}</p><p><b>${e.a}, ${e.m}</b></p></div><button class="btn navy" data-toast="Das PDF zu «${e.t}» kommt mit dem Start der Website.">PDF</button></div>`).join('')}</div>`);
 
 function markt(){
@@ -317,18 +377,19 @@ function kontrolle(){
 }
 
 /* ---------- Navigation ---------- */
-const SEITEN={start,taktiken,abo,clubs,transfermarkt:markt,coaching,registrieren,konto,bildkontrolle:kontrolle};
+const SEITEN={start,taktiken,board:eigen,abo,clubs,transfermarkt:markt,coaching,registrieren,konto,bildkontrolle:kontrolle};
 const ALT={videos:'taktiken',preise:'abo',vereine:'clubs',uebungen:'coaching'}; // alte Links funktionieren weiter
 let letzte='';
 function zeichne(springen){
  let h=location.hash.slice(1)||'start'; h=ALT[h]||h;
- const v=h.startsWith('spieler-')?h:SEITEN[h]?h:'start';
- if(v!=letzte){halt();schritt=0;}
+ const ti=h.startsWith('taktik-')?TAKTIKEN.findIndex(t=>'taktik-'+t.id==h):-1; if(ti>=0){S.takt=ti;S.filter='Alle';}
+ const v=h.startsWith('spieler-')?h:h.startsWith('taktik-')?'taktiken':SEITEN[h]?h:'start';
+ halt();
  $('#app').innerHTML=v.startsWith('spieler-')?profil(v.slice(8)):SEITEN[v]();
- const an=v.startsWith('spieler-')?'transfermarkt':v;
+ const an=v.startsWith('spieler-')?'transfermarkt':v=='board'?'taktiken':v;
  $$('.links a,.tabs a').forEach(a=>{const o=a.getAttribute('href')=='#'+an;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
- messen(); bild();
- if(springen){ const z=v=='start'&&h!='start'&&document.getElementById(h); if(z) z.scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); }
+ messen(); bild(); male();
+ if(springen){ const z=v=='start'&&h!='start'&&document.getElementById(h); if(z) z.scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); if(ti>=0){ $('.board').scrollIntoView({behavior:'instant'}); spiele(); } }
  letzte=v; merken();
 }
 const neu=()=>{const y=scrollY;zeichne(false);scrollTo({top:y,behavior:'instant'});};
@@ -344,13 +405,15 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');
  if(a&&a.getAttribute('href')==(location.hash||'#start')) { e.preventDefault(); zeichne(true); return; }
  const b=e.target.closest('button'); if(!b) return; const d=b.dataset, taktiksSeite=letzte=='taktiken';
- const tk=()=>tausche('#takt',taktTeil(taktiksSeite));
- if(d.takt!==undefined){halt();S.takt=+d.takt;schritt=0;tk();$(`[data-takt="${d.takt}"]`).focus({preventScroll:true});if(innerWidth<=860)$('.board').scrollIntoView({behavior:ruhig?'auto':'smooth'});requestAnimationFrame(()=>requestAnimationFrame(spiele));}
- else if(d.filter){halt();S.filter=d.filter;const i=TAKTIKEN.findIndex(t=>d.filter=='Alle'||t.k==d.filter);if(d.filter!='Alle'&&TAKTIKEN[S.takt].k!=d.filter){S.takt=i;schritt=0;}tk();}
- else if(d.schritt!==undefined){halt();zeige(+d.schritt);}
- else if(b.id=='spielen'){uhr?halt():spiele();}
+ const neuTakt=()=>{const x=$('.liste')?.scrollLeft||0;tausche('#takt',taktTeil(taktiksSeite));$('.liste').scrollLeft=x;male();};
+ if(d.takt!==undefined){halt();S.takt=+d.takt;neuTakt();$(`[data-takt="${d.takt}"]`).focus({preventScroll:true});spiele();}
+ else if(d.filter){halt();S.filter=d.filter;if(d.filter!='Alle'&&tk().k!=d.filter)S.takt=TAKTIKEN.findIndex(t=>t.k==d.filter);neuTakt();}
+ else if(d.schritt!==undefined){halt();setzeFamos(+d.schritt-1);schrittZu(+d.schritt);}
+ else if(b.id=='spielen'){B.spielt?halt():B.art=='eigen'?eigenSpielen():spiele();}
+ else if(d.phase){S.brett.ball=d.phase=='mit';phaseZeigen();umbau();}
+ else if(d.stil){Object.assign(S.brett,STILE[d.stil],{stil:d.stil});for(const k of ['linie','breite','laenge','av','st','sechs'])$('#t-'+k).value=S.brett[k];umbau();$(`[data-stil="${d.stil}"]`).focus({preventScroll:true});}
+ else if(b.id=='board-leer'){S.brett=LEER();neu();eigenSpeichern();}
  else if(d.regel!==undefined){S.regel[d.regel]=!S.regel[d.regel];tausche('#regeln',regeln());$(`[data-regel="${d.regel}"]`).focus({preventScroll:true});}
- else if(d.club){S.club=d.club;neu();}
  else if(d.pos){S.pos=d.pos;$$('#tm-pos button').forEach(x=>{const o=x.dataset.pos==S.pos;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#treffer').innerHTML=treffer();merken();}
  else if(d.ok){S.dec[d.ok]='ok';neu();} else if(d.no){S.dec[d.no]='no';neu();} else if(d.undo){delete S.dec[d.undo];neu();}
  else if(d.toast) toast(d.toast);
@@ -359,6 +422,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id.startsWith('t-')){const k=t.id.slice(2),o=S.brett;if(k=='geg'){o.geg=t.checked;brettNeu();}else if(k=='f'){o.f=t.value;brettNeu();}else{o[k]=t.type=='range'?+t.value:t.value;o.stil='';umbau();}return;}
  if(t.id=='tm-q'){S.q=t.value;$('#treffer').innerHTML=treffer();}
  if(t.id=='tm-liga'){S.liga=t.value;$('#treffer').innerHTML=treffer();}
  if(t.id.startsWith('r-')&&t.type!='file'){S.form[t.id]=t.type=='checkbox'?t.checked:t.value;if(t.id=='r-geb')$('#eltern').hidden=!jung();}
@@ -376,7 +440,7 @@ document.addEventListener('submit',e=>{
 });
 addEventListener('hashchange',()=>zeichne(true));
 addEventListener('scroll',anstoss,{passive:true});
-addEventListener('resize',()=>{messen();anstoss();});
+let warHoch=hoch(); addEventListener('resize',()=>{messen();anstoss();if(hoch()!=warHoch){warHoch=hoch();if($('#brett')){halt();if(B.art=='eigen')brettNeu();else{setzeFamos(B.schritt);$('#brett').innerHTML=feld(tk().t,tk().e,tk().farbe,tk().gegner);male();}}}});
 document.fonts?.ready.then(()=>{messen();bild();});
 document.fonts?.load?.('900 100px Archivo').then(()=>{messen();bild();}).catch(()=>{});
 
