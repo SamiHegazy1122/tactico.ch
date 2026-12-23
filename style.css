@@ -1,0 +1,220 @@
+/* Tactico.ch – Farben: Rasen, Kreide, Trikot-Navy, Gelbe Karte, Rote Karte */
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--rasen:#2c8526;--tief:#1b5c1a;--kreide:#fff;--navy:#0a1138;--gelb:#ffe11f;--rot:#e2231a;--hell:#eef6ea;--grau:#4b5a4a;--kopf:72px;--tabs:0px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--kopf) + 12px);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* der ganze Hintergrund ist gemähter Rasen */
+body{margin:0;color:var(--kreide);font:500 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--tabs);
+ background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 150px,rgba(0,24,0,.13) 150px 300px),url(rasen.jpg) 0 0/384px,var(--rasen)}
+h1,h2,h3,h4,p,ul,figure{margin:0}
+h1,h2,h3,.zahl,.logo{font-stretch:125%;font-weight:850;line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,60px)}
+h2{font-size:clamp(30px,3.8vw,50px)}
+h3{font-size:21px;line-height:1.15}
+h4{font-size:17px;font-weight:800}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{max-width:100%;display:block}
+.w{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,3vw,32px)}
+.klein{font-size:15px}
+.reihe{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.zwischen{justify-content:space-between}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--gelb);color:var(--navy);padding:12px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+.weiss :focus-visible,.karte :focus-visible{outline-color:var(--navy)}
+#app:focus{outline:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:6px;font-weight:750;text-decoration:none;white-space:nowrap;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.gelb{background:var(--gelb);color:var(--navy)}
+.navy{background:var(--navy);color:#fff}
+.linie{background:none;border:2px solid currentColor}
+.chip{min-height:44px;padding:0 18px;border-radius:6px;border:2px solid currentColor;background:none;font-weight:700}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.auf-rasen .chip.on{background:#fff;border-color:#fff;color:var(--navy)}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:20;background:var(--tief);border-bottom:3px solid #fff}
+.nav{display:flex;align-items:center;gap:20px;height:calc(var(--kopf) - 3px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px}
+.links{display:flex;gap:2px;margin-left:auto}
+.links a{padding:11px 12px;text-decoration:none;font-weight:700;font-size:16px;border-radius:6px;white-space:nowrap}
+.links a:hover{background:rgba(255,255,255,.14)}
+.links a.on{background:#fff;color:var(--navy)}
+.nav .btn{min-height:46px;padding:0 18px}
+.tabs{display:none}
+@media(max-width:1020px){
+ :root{--kopf:62px;--tabs:calc(66px + env(safe-area-inset-bottom,0px))}
+ .links{display:none}.nav .btn{margin-left:auto;min-height:44px;font-size:15px;padding:0 14px}
+ .logo{font-size:20px}.nav .logo img{width:42px;height:42px}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:20;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;color:var(--navy);border-top:1px solid #cfdccb}
+ .tabs a,.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;text-decoration:none;border:0;background:none;padding:0}
+ .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+ .tabs .on{background:var(--rasen);color:#fff}
+}
+
+/* Startszene: Kamera fährt vom Spielfeldrand in die Vogelperspektive */
+.szene{height:270vh;position:relative}
+.buehne{position:sticky;top:var(--kopf);height:calc(100vh - var(--kopf) - var(--tabs));height:calc(100svh - var(--kopf) - var(--tabs));overflow:hidden;perspective:1000px;perspective-origin:50% 22%;background:var(--rasen)}
+.feld{position:absolute;inset:0;transform-origin:50% 62%;will-change:transform}
+.gras{position:absolute;inset:-150% -70% -40%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.085) 0 170px,rgba(0,24,0,.15) 170px 340px),url(rasen.jpg) 0 0/384px,var(--rasen)}
+.feld>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.linien{fill:none;stroke:#fff;stroke-opacity:.82;stroke-width:4}
+.pass{fill:none;stroke:var(--gelb);stroke-width:4;stroke-dasharray:1;stroke-linecap:butt}
+.wort{z-index:2;pointer-events:none;position:absolute;left:0;top:0;white-space:nowrap;line-height:.8;font-weight:900;font-stretch:125%;letter-spacing:.01em;text-transform:uppercase}
+.wort span{display:inline-block;transform-origin:50% 50%;color:transparent;background:url(kreide.jpg) 0 0/340px;-webkit-background-clip:text;background-clip:text;will-change:transform;position:relative;z-index:2;padding:.04em 0}
+.platz{position:absolute;left:0;top:0;width:0;height:0;text-decoration:none;visibility:hidden}
+.platz i{position:absolute;width:var(--d);height:var(--d);left:calc(var(--d)/-2);top:calc(var(--d)/-2);border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:6px 9px 0 rgba(0,28,0,.32)}
+.platz.o i{background:var(--rot)}
+.platz:hover i{background:var(--tief)}
+.platz span{position:absolute;top:calc(var(--d)/2 + 8px);left:0;transform:translateX(-50%);text-align:center;white-space:nowrap;font-weight:850;font-stretch:115%;font-size:clamp(16px,1.7vw,23px);line-height:1.15;background:#fff;color:var(--navy);padding:6px 11px 7px;border-radius:5px}
+.platz small{display:block;font-size:14px;font-weight:550;font-stretch:100%;line-height:1.25}
+.licht{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,44,8,.78),rgba(6,44,8,0) 34%),linear-gradient(0deg,rgba(6,44,8,.72),rgba(6,44,8,0) 46%)}
+.ball{position:absolute;background:url(ball.webp) 0 0/1200% 100%;aspect-ratio:1;border-radius:50%}
+.wurf{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,22,0,.62),rgba(0,22,0,0))}
+.buehne .ball,.buehne .wurf{left:0;top:0;width:130px;will-change:transform;pointer-events:none}
+.buehne .wurf{height:44px;aspect-ratio:auto}
+.ansage{position:absolute;inset:auto 0 0;padding-bottom:clamp(22px,4.5vh,52px)}
+.ansage h1{font-size:clamp(28px,4vw,56px)}
+.ansage p{max-width:500px;margin:14px 0 20px;font-size:18px}
+.ruhig .szene{height:auto}.ruhig .buehne{position:relative;top:0}.ruhig .ansage{position:static;padding-block:44px}.ruhig .buehne .ball,.ruhig .buehne .wurf,.ruhig .licht{display:none}
+
+/* Abschnitte */
+.teil{padding-block:clamp(56px,7.5vw,104px)}
+.kopf{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;margin-bottom:clamp(24px,3vw,40px)}
+.kopf p{max-width:520px}
+.weiss{background:#fff;color:var(--navy)}
+.seite{padding-block:clamp(34px,5vw,64px) clamp(56px,7vw,100px)}
+.seite h1{font-size:clamp(28px,8.6vw,84px);font-weight:900;margin-bottom:12px}
+.seite .vor{max-width:600px;font-size:18px;margin-bottom:clamp(24px,3vw,40px)}
+.karte{background:#fff;color:var(--navy);border-radius:10px;padding:clamp(20px,2.6vw,34px)}
+.g{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+
+/* Taktiken */
+.takt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:clamp(20px,3vw,44px);align-items:start}
+.liste{display:grid;gap:6px}
+.liste button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;padding:13px 16px;border:0;border-radius:6px;background:rgba(6,50,8,.62);color:#fff;min-height:44px}
+.liste button:hover{background:rgba(6,50,8,.85)}
+.liste button.on{background:#fff;color:var(--navy)}
+.liste b{font-weight:800}
+.liste small{font-size:14px;grid-column:1/-1}
+.board svg{width:100%;overflow:visible}
+.board g.sp{transition:transform 1s cubic-bezier(.45,.05,.3,1)}
+.ansagen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-top:18px}
+.ansagen p{font-size:clamp(18px,1.7vw,22px);font-weight:750;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
+.punkte{display:flex;gap:6px;margin-top:10px}
+.punkte button{flex:1;height:44px;border:0;background:none;padding:0}
+.punkte button::before{content:"";display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.4)}
+.punkte button.on::before{background:var(--gelb)}
+@media(max-width:860px){.takt{grid-template-columns:minmax(0,1fr)}.takt .board{order:-1}}
+
+/* Clubs und Coaching */
+.zeile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 0;border-top:2px solid var(--navy)}
+.zeile:last-child{border-bottom:2px solid var(--navy)}
+.zeile p{color:var(--grau)}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,6vw,88px)}
+.zwei>div{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.zwei .zeilen{width:100%}
+@media(max-width:860px){.zwei{grid-template-columns:minmax(0,1fr)}}
+
+/* Schiri-Karten */
+.schiri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,34px)}
+.schiri button{border:0;border-radius:12px;background:var(--gelb);color:var(--navy);text-align:left;padding:clamp(20px,2.4vw,32px);min-height:clamp(220px,27vw,340px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;font-weight:800;font-size:clamp(20px,2vw,26px);line-height:1.2;box-shadow:10px 14px 0 rgba(0,28,0,.3);transition:transform .2s}
+.schiri button:nth-child(1){transform:rotate(-2.5deg)}.schiri button:nth-child(3){transform:rotate(2deg)}
+.schiri button:hover{transform:translateY(-6px)}
+.schiri button.auf{background:var(--rot);color:#fff}
+.schiri small{font-size:16px;font-weight:650}
+@media(max-width:760px){.schiri{grid-template-columns:minmax(0,1fr)}.schiri button{min-height:170px}}
+
+/* Trikots */
+.kabine{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:34px 20px}
+.trikot{text-decoration:none;display:block}
+.trikot svg{width:100%;filter:none;transition:transform .2s}
+.trikot:hover svg{transform:translateY(-6px)}
+.trikot div{background:#fff;color:var(--navy);border-radius:8px;padding:14px 16px;margin-top:-26px;position:relative}
+.trikot p{font-size:15px;line-height:1.4;margin-top:3px}
+.trikot .plus{display:flex;justify-content:space-between;gap:8px;font-weight:750}
+.streifen{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 12px;margin:0 -4px}
+.streifen>*{scroll-snap-align:start}
+.suche{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:18px}
+@media(max-width:600px){.suche{grid-template-columns:minmax(0,1fr)}}
+
+/* Abo als Matchtickets */
+.tickets{display:grid;gap:18px}
+.ticket{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) 220px;background:#fff;color:var(--navy);border-radius:12px;
+ -webkit-mask:radial-gradient(circle 13px at calc(100% - 220px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at calc(100% - 220px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+ mask:radial-gradient(circle 13px at calc(100% - 220px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at calc(100% - 220px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.ticket.top{background:var(--gelb)}
+.ticket>*{padding:clamp(20px,2.4vw,32px)}
+.ticket ul{padding-left:20px;margin:0;align-self:center;padding-block:20px;line-height:1.7}
+.ticket li::marker{color:var(--rasen)}
+.ticket.top li::marker{color:var(--navy)}
+.abriss{border-left:3px dashed var(--navy);display:grid;place-items:center}
+.zahl{font-size:clamp(34px,3.6vw,48px)}
+.zahl small{font-size:16px;font-weight:650;font-stretch:100%;letter-spacing:0}
+@media(max-width:900px){.ticket{grid-template-columns:minmax(0,1fr);-webkit-mask:none;mask:none}.ticket ul{padding:0 20px 20px 40px}.abriss{border-left:0;border-top:3px dashed var(--navy)}.abriss .btn{width:100%}}
+
+/* Tor */
+.tor{position:relative;border:clamp(9px,1.2vw,15px) solid #fff;border-bottom:0;padding:clamp(34px,6vw,84px) clamp(18px,4vw,60px) clamp(90px,11vw,150px);text-align:center;
+ background:linear-gradient(rgba(7,46,9,.66),rgba(7,46,9,.5)),repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 22px),repeating-linear-gradient(-45deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 22px),var(--tief)}
+.tor h2{max-width:760px;margin:0 auto 12px}
+.tor form{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:end;margin-top:26px;text-align:left}
+.tor .ball{width:clamp(70px,8vw,112px);left:0;bottom:-10px;will-change:transform}
+.torlinie{height:clamp(7px,.9vw,11px);background:#fff;margin-inline:calc(50% - 50vw)}
+.torteil{overflow-x:clip}
+
+/* Formulare */
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
+.f input,.f select{width:100%;min-height:50px;border-radius:6px;border:2px solid var(--navy);background:#fff;color:var(--navy);padding:0 14px;font-size:16px;font-weight:500}
+.f input::placeholder{color:#66715f}
+.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--rasen);flex:none}
+.fehler{color:#b3130b;font-weight:700}
+.hinweis{background:var(--hell);border-radius:8px;padding:18px}
+.schritte{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px;font-weight:750;font-size:15px}
+.schritte div{padding:10px 0;border-top:7px solid rgba(255,255,255,.42)}
+.schritte .on,.schritte .fertig{border-color:var(--gelb)}
+.wahl{display:flex;gap:14px;align-items:flex-start;border:2px solid #b7c6b2;border-radius:8px;padding:18px;cursor:pointer}
+.wahl.on{border-color:var(--navy);background:var(--hell)}
+.wahl input{width:22px;height:22px;accent-color:var(--navy);margin:2px 0 0;flex:none}
+.foto{width:96px;height:116px;border-radius:8px;display:grid;place-items:end center;overflow:hidden;flex:none}
+.ablage{position:relative;border:3px dashed var(--rasen);border-radius:10px;display:grid;place-items:center;text-align:center;min-height:240px;padding:20px;cursor:pointer}
+.ablage input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.ablage img{max-height:220px;border-radius:8px}
+.ablauf{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:12px;font-weight:650}
+.ablauf li{display:flex;gap:12px;align-items:center}
+.ablauf i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none;background:var(--rasen);color:#fff}
+
+/* Profil, Konto, Bildkontrolle */
+.profil{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin:14px 0 36px}
+@media(max-width:700px){.profil{grid-template-columns:minmax(0,1fr)}.profil svg{max-width:260px}}
+.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-block:4px solid #fff;margin-bottom:28px}
+.werte div{padding:18px 0}
+.breit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.breit{grid-template-columns:minmax(0,1fr)}}
+.pruef{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+@media(max-width:700px){.pruef{grid-template-columns:auto minmax(0,1fr)}.pruef .akt{grid-column:1/-1}}
+
+footer{background:var(--navy);color:#fff;border-top:5px solid #fff}
+.fuss{display:grid;grid-template-columns:1.7fr repeat(3,1fr);gap:32px;padding-block:52px 30px}
+.fuss .logo{font-size:30px;margin-bottom:14px}.fuss p{max-width:320px}
+.fuss h4{margin-bottom:8px}
+.fuss div>a:not(.logo),footer button{display:block;padding:8px 0;min-height:40px;text-decoration:none;border:0;background:none;text-align:left}
+.fuss a:not(.logo):hover,footer button:hover{text-decoration:underline}
+.recht{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;padding-block:14px 24px;font-size:15px}
+.recht span{display:flex;gap:20px}
+@media(max-width:760px){.fuss{grid-template-columns:1fr 1fr}.fuss>:first-child{grid-column:1/-1}}
+
+/* Menüblatt */
+dialog{border:0;padding:0;background:var(--rasen) url(rasen.jpg) 0 0/384px;color:#fff;width:100%;max-width:560px;max-height:100dvh;height:100dvh;margin:0 0 0 auto}
+dialog::backdrop{background:rgba(3,28,5,.7)}
+.blatt{min-height:100%;padding:10px 20px 20px;display:flex;flex-direction:column}
+.blatt .zu{align-self:flex-end}
+.blatt a{flex:1;display:grid;grid-template-columns:1.1em minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;border-top:3px solid rgba(255,255,255,.85);font-size:clamp(40px,8.5vh,72px);line-height:1;font-weight:900;font-stretch:125%;padding:4px 0}
+.blatt a>span{font-size:22px;font-weight:850;line-height:1.15;font-stretch:115%}
+.blatt small{display:block;font-size:15px;font-weight:550;font-stretch:100%}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabs) + 20px);transform:translateX(-50%);background:var(--gelb);color:var(--navy);font-weight:750;padding:14px 20px;border-radius:6px;z-index:50;width:max-content;max-width:calc(100% - 32px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
