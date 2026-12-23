@@ -29,8 +29,12 @@ Bild (Hochformat 4:5) in den Ordner legen und in `app.js` beim Spieler unter `fo
 ## Video zu einer Übung einfügen
 In `uebungen.js` bei der Übung unter `video` einen YouTube-Link oder eine Videodatei eintragen, zum Beispiel `video:'videos/rondo.mp4'`.
 
-## Vereine
-Berühmte Teams stehen nur bei den Taktiken. Unter Clubs erscheinen geprüfte Schweizer Vereine aus der Liste `VEREINE` in `app.js` (`ok:true` = geprüft). Anträge kommen über `#verein-verifizieren` und werden unter `#bildkontrolle` freigegeben. Im Entwurf bleibt alles im Browser, zum Start braucht es einen Server mit Login und E-Mail-Versand.
+## Vereine und Spieler prüfen
+Berühmte Teams stehen nur bei den Taktiken. Unter Clubs erscheinen geprüfte Schweizer Vereine aus `VEREINE` in `app.js` (`ok:true` = geprüft).
+- **Verein:** Name und Website gibt es nur einmal. Der Verein setzt einen Code auf seine Website, das Team hakt unter `#kontrolle` alle Punkte ab und gibt frei.
+- **Spieler:** Nur mit verifiziertem Verein, eine Registriernummer pro Profil, Jahrgang muss zur Liga passen, unter 18 mit Eltern.
+
+Im Entwurf laufen diese Regeln nur im Browser und lassen sich umgehen. Zum Start müssen sie auf einem Server laufen, mit Login, Datenbank und E-Mail-Versand. Ebenfalls nötig: Impressum, Datenschutzerklärung und AGB.
 
 ## Farben
 Rasen `#2C8526` · Dunkler Rasen `#1B5C1A` · Kreide `#FFFFFF` · Navy `#0A1138` · Gelbe Karte `#FFE11F` · Rote Karte `#E2231A`

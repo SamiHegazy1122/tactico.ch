@@ -123,6 +123,11 @@ header{position:sticky;top:0;z-index:20;background:var(--tief);border-bottom:3px
 .haken{display:inline-flex;gap:7px;align-items:center;font-weight:750;font-size:16px}.haken svg{width:20px;height:20px}
 .clubkopf .haken{background:#fff;color:var(--navy);padding:7px 13px;border-radius:6px}
 .f input[type=file]{padding:11px 12px}
+.weisshaken .haken{background:#fff;color:var(--navy);padding:7px 13px;border-radius:6px}
+.melden{border:0;background:none;color:inherit;padding:10px 0;font-size:15px;font-weight:650;text-decoration:underline;text-align:left}
+.code{font-size:clamp(24px,5vw,38px);font-weight:850;letter-spacing:.04em;margin:12px 0;overflow-wrap:anywhere}
+.haekchen{margin-top:12px;border-top:1px solid #cbd8c8;padding-top:6px}.offen{font-size:20px;font-weight:750;margin:8px 0 16px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 a.zeile:hover h3{text-decoration:underline}
 a.zeile{text-decoration:none}
 .ansagen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-top:18px}
@@ -193,7 +198,6 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:8
 .tor{position:relative;border:clamp(9px,1.2vw,15px) solid #fff;border-bottom:0;padding:clamp(34px,6vw,84px) clamp(18px,4vw,60px) clamp(90px,11vw,150px);text-align:center;
  background:linear-gradient(rgba(7,46,9,.66),rgba(7,46,9,.5)),repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 22px),repeating-linear-gradient(-45deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 22px),var(--tief)}
 .tor h2{max-width:760px;margin:0 auto 12px}
-.tor form{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:end;margin-top:26px;text-align:left}
 .tor .ball{width:clamp(70px,8vw,112px);left:0;bottom:-10px;will-change:transform}
 .torlinie{height:clamp(7px,.9vw,11px);background:#fff;margin-inline:calc(50% - 50vw)}
 .torteil{overflow-x:clip}
@@ -223,11 +227,11 @@ label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
 /* Profil, Konto, Bildkontrolle */
 .profil{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin:14px 0 36px}
 @media(max-width:700px){.profil{grid-template-columns:minmax(0,1fr)}}
-.pruef{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.pruef{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:start}
 @media(max-width:700px){.pruef{grid-template-columns:auto minmax(0,1fr)}.pruef .akt{grid-column:1/-1}}
 
 footer{background:var(--navy);color:#fff;border-top:5px solid #fff}
-.fuss{display:grid;grid-template-columns:1.7fr repeat(3,1fr);gap:32px;padding-block:52px 30px}
+.fuss{display:grid;grid-template-columns:1.7fr repeat(2,1fr);gap:32px;padding-block:52px 30px}
 .fuss .logo{font-size:30px;margin-bottom:14px}.fuss p{max-width:320px}
 .fuss h4{margin-bottom:8px}
 .fuss div>a:not(.logo),footer button{display:block;padding:8px 0;min-height:40px;text-decoration:none;border:0;background:none;text-align:left}
