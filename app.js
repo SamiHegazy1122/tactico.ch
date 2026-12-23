@@ -8,9 +8,9 @@ const weich=t=>t*t*(3-2*t);
 
 // Jeder Buchstabe von TACTICO ist ein Menü. x/y = Platz in der Aufstellung (in % vom Feld)
 const MENUE=[
- {b:'T',n:'Taktiken',s:'Und dein eigenes Board',h:'taktiken',x:9,y:50},
+ {b:'T',n:'Taktiken',s:'Barça, Real, dein Board',h:'taktiken',x:9,y:50},
  {b:'A',n:'Abo',s:'Start ist gratis',h:'abo',x:29,y:23},
- {b:'C',n:'Clubs',s:'Barça, Real und mehr',h:'clubs',x:29,y:77},
+ {b:'C',n:'Clubs',s:'Dein Verein, geprüft',h:'clubs',x:29,y:77},
  {b:'T',n:'Transfermarkt',s:'Ohne Marktwert',h:'transfermarkt',x:50,y:50},
  {b:'I',n:'Ich',s:'Mein Konto',h:'konto',x:71,y:23},
  {b:'C',n:'Coaching',s:'Übungen fürs Training',h:'coaching',x:71,y:77},
@@ -46,6 +46,16 @@ const REGELN=[
  {q:'Rückpass mit dem Kopf: Darf der Goalie den Ball in die Hand nehmen?',a:'Ja. Verboten ist nur der absichtliche Pass mit dem Fuss.'},
  {q:'Zählt ein Tor direkt aus dem Schiedsrichterball?',a:'Nein. Vorher müssen mindestens zwei Spieler den Ball berührt haben.'}
 ];
+// Vereine. ok:true = geprüft und sichtbar, ok:false = wartet in der Kontrolle. logo: Dateiname, leer = Wappen mit Kürzel
+const VEREINE=[
+ {id:'fc-musterdorf',n:'FC Musterdorf',k:'FCM',l:'3. Liga',v:'Aargau',web:'fcmusterdorf.example',mail:'info@fcmusterdorf.example',wer:'Sandra Muster, Präsidium',farbe:['#E2231A','#fff'],logo:'',ok:true},
+ {id:'sc-beispielstadt',n:'SC Beispielstadt',k:'SCB',l:'2. Liga',v:'Aargau',web:'scbeispielstadt.example',mail:'sekretariat@scbeispielstadt.example',wer:'Marco Beispiel, Sekretariat',farbe:['#0A1138','#FFE11F'],logo:'',ok:true},
+ {id:'sv-muster',n:'SV Muster',k:'SVM',l:'4. Liga',v:'Solothurn',web:'svmuster.example',mail:'info@svmuster.example',wer:'Nina Probst, Sportchefin',farbe:['#2C8526','#fff'],logo:'',ok:true},
+ {id:'fc-probe',n:'FC Probe',k:'FCP',l:'1. Liga Classic',v:'Zürich',web:'fcprobe.example',mail:'info@fcprobe.example',wer:'Reto Probe, Präsidium',farbe:['#FFE11F','#0A1138'],logo:'',ok:false},
+ {id:'sc-testdorf',n:'SC Testdorf',k:'SCT',l:'4. Liga',v:'Bern/Jura',web:'sctestdorf.example',mail:'sctestdorf@mail.example',wer:'Ali Test, Trainer',farbe:['#fff','#E2231A'],logo:'',ok:false,beleg:'bestaetigung.pdf'}
+];
+// Die 13 Regionalverbände
+const VERBAENDE=['Aargau','Bern/Jura','Freiburg','Genf','Innerschweiz','Neuenburg','Nordwestschweiz','Ostschweiz','Solothurn','Tessin','Waadt','Wallis','Zürich'];
 const PRUEFUNG=[
  {n:'Arben Krasniqi',c:'SC Beispielstadt',t:'vor 2 Std.',note:'Hintergrund neutral, Gesicht frontal.',bg:'#E9EEF0'},
  {n:'Noah Steiner',c:'FC Probe',t:'vor 5 Std.',note:'Hintergrund blau und unruhig.',bg:'#5E86B8'},
@@ -58,7 +68,7 @@ const ABOS=[
 ];
 
 /* ---------- Zustand ---------- */
-const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',jg:'Alle',stufe:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
+const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',jg:'Alle',stufe:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},vdec:{},cq:'',cv:'Alle',antrag:null,verr:[],vlogo:null,sent:false,photo:null};
 const merken=()=>{try{window.claude?.hot?.snapshot?.(()=>({...S,photo:null}))}catch(e){}};
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(ruhig) document.documentElement.classList.add('ruhig');
@@ -230,8 +240,8 @@ function start(){
  <section class="teil"><div class="w"><div class="kopf"><h2>Die berühmtesten Taktiken</h2><p>Von Cruyffs Holland bis zu Barça heute. Wähle eine aus und schau zu, wie sie funktioniert.</p></div>${taktTeil(false)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Und wie würdest du spielen?</h3><p>Stell deine eigene Elf auf, ändere Rollen und Spielstil.</p></div><a class="btn navy" href="#board">Dein Board öffnen</a></div></div></section>
 
  <section class="teil weiss"><div class="w zwei">
-  <div><h2>Die grossen Teams</h2><p>Jedes Team steht für eine Idee, die den Fussball verändert hat.</p>
-   <div class="zeilen">${['falsche-neun','konter','zentrum','gegenpressing'].map(id=>TAKTIKEN.find(t=>t.id==id)).map(t=>`<a class="zeile" href="#taktik-${t.id}"><h3>${t.c} ${t.j}</h3><span>${t.t}</span></a>`).join('')}</div><a class="btn navy" href="#clubs">Alle Clubs</a></div>
+  <div><h2>Ist dein Verein dabei?</h2><p>Echte Schweizer Vereine können sich hier verifizieren. Wir prüfen jeden Antrag von Hand.</p>
+   <div class="zeilen">${gepruefte().slice(0,3).map(v=>`<a class="zeile" href="#club-${v.id}"><h3>${esc(v.n)}</h3><span>${haken}</span></a>`).join('')}</div><div class="reihe"><a class="btn navy" href="#verein-verifizieren">Verein verifizieren</a><a class="btn linie" href="#clubs">Alle Clubs</a></div><span class="klein">Beispielvereine</span></div>
   <div><h2>Dein nächstes Training</h2><p>Fertige Übungen von den G-Junioren bis zu den Aktiven, gratis als PDF.</p>
    <div class="zeilen">${UEBUNGEN.slice(0,5).map(e=>`<div class="zeile"><h3><a href="#uebung-${e.id}">${e.t}</a></h3><span>${e.m}</span></div>`).join('')}</div><a class="btn navy" href="#coaching">Alle Übungen</a></div>
  </div></section>
@@ -305,12 +315,66 @@ let dran=0; const anstoss=()=>{ if(!dran) dran=requestAnimationFrame(()=>{dran=0
 
 /* ---------- Unterseiten ---------- */
 const seite=(t,v,inhalt)=>`<section class="seite"><div class="w"><h1>${t}</h1>${v?`<p class="vor">${v}</p>`:''}${inhalt}</div></section>`;
-const taktiken=()=>seite('Taktiken','Zehn Ideen, die den Fussball geprägt haben. Spiel sie am Board ab oder bau deine eigene.',`${taktTeil(true)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Dein Board</h3><p>Formation, Spielstil und Rollen ändern, Spieler frei verschieben.</p></div><a class="btn navy" href="#board">Selbst aufstellen</a></div>`);
+const taktiken=()=>seite('Taktiken','Zehn Ideen von Barça, Real, Milan und anderen grossen Teams, alle an einem Board. Oder bau deine eigene.',`${taktTeil(true)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Dein Board</h3><p>Formation, Spielstil und Rollen ändern, Spieler frei verschieben.</p></div><a class="btn navy" href="#board">Selbst aufstellen</a></div>`);
 const abo=()=>seite('Abonnement','Drei Tickets, keine versteckten Kosten. Die Preise sind ein Vorschlag und noch nicht fix.',tickets());
-const mini=t=>`<svg viewBox="-1 -1 102 66" aria-hidden="true"><rect width="100" height="64" fill="#2c8526"/><g fill="none" stroke="#fff" stroke-width=".7"><path d="M0 0H100V64H0ZM50 0V64M0 13.5H15.5V50.5H0M100 13.5H84.5V50.5H100"/><circle cx="50" cy="32" r="8.6"/></g>${t.e.map(p=>`<circle cx="${p[2]}" cy="${p[3]}" r="3.2" fill="${t.farbe[0]}" stroke="${t.farbe[1]}" stroke-width=".8"/>`).join('')}</svg>`;
-const clubs=()=>{ const namen=[...new Set(TAKTIKEN.map(t=>t.c))];
- return seite('Clubs','Die grossen Teams und ihre Taktik. Tippe auf eine Taktik und sie läuft am Board ab.',`<div class="g gross">${namen.map(c=>{const l=TAKTIKEN.filter(t=>t.c==c);return `<div class="karte club">${mini(l[0])}<h3>${c}</h3>${l.map(t=>`<a href="#taktik-${t.id}"><b>${t.t}</b><span>${t.j}</span></a>`).join('')}</div>`}).join('')}</div>
- <div class="karte reihe zwischen" style="margin-top:20px"><div><h3>Welches Team fehlt?</h3><p>Sag uns, welche Taktik wir als Nächstes erklären sollen.</p></div><button class="btn navy" data-toast="Danke! Vorschläge sammeln wir ab dem Start.">Team vorschlagen</button></div>`); };
+const haken='<span class="haken"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2C8526"/><path d="M5.5 10.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.4"/></svg>Verifiziert</span>';
+const alleVereine=()=>S.antrag?[S.antrag,...VEREINE]:VEREINE;
+const gepruefte=()=>alleVereine().filter(v=>v.ok||S.vdec[v.id]=='ok');
+const logoVon=v=>v.id=='antrag'?S.vlogo:v.logo;
+const wappen=v=>logoVon(v)?`<img class="wappen" src="${esc(logoVon(v))}" alt="Logo ${esc(v.n)}">`:`<svg class="wappen" viewBox="0 0 80 92" aria-hidden="true"><path d="M4 4h72v44c0 22-18 34-36 40C22 82 4 70 4 48z" fill="${v.farbe[0]}" stroke="#0A1138" stroke-width="4"/><text x="40" y="51" text-anchor="middle" font-size="24" font-weight="850" fill="${v.farbe[1]}">${esc(v.k)}</text></svg>`;
+const spielerVon=v=>SPIELER.filter(p=>p.c==v.n);
+function clubListe(){
+ const q=S.cq.trim().toLowerCase(), l=gepruefte().filter(v=>(S.cv=='Alle'||v.v==S.cv)&&(!q||v.n.toLowerCase().includes(q)));
+ return l.length?`<div class="g gross">${l.map(v=>`<a class="karte club" href="#club-${v.id}">${wappen(v)}<div><h3>${esc(v.n)}</h3><p>${esc(v.l)}, ${esc(v.v)}</p>${haken}</div></a>`).join('')}</div>`:`<div class="karte"><h3>Kein geprüfter Verein gefunden</h3><p>Ist es dein Verein? Dann verifiziere ihn oben als Erster.</p></div>`;
+}
+const clubs=()=>seite('Clubs','Echte Schweizer Vereine, von Tactico geprüft. Das Häkchen zeigt, dass wirklich der Verein dahintersteht.',`<div class="karte reihe zwischen" style="background:var(--gelb);margin-bottom:20px"><div><h2>Verifiziere deinen Verein</h2><p style="margin-top:8px">Für Vorstand, Sekretariat und Trainer. Gratis und in wenigen Minuten ausgefüllt.</p></div><a class="btn navy" href="#verein-verifizieren">${S.antrag?'Mein Antrag':'Verein verifizieren'}</a></div>
+ <div class="karte" style="margin-bottom:20px"><div class="suche" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"><label class="f">Verein suchen<input id="cl-q" type="search" placeholder="Name vom Verein" value="${esc(S.cq)}"></label><label class="f">Regionalverband<select id="cl-v">${['Alle',...VERBAENDE].map(x=>`<option ${S.cv==x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+ <div id="club-liste">${clubListe()}</div><p class="klein" style="margin-top:14px">Beispielvereine</p>`);
+function club(id){
+ const v=gepruefte().find(x=>x.id==id); if(!v) return clubs();
+ const l=spielerVon(v);
+ return `<section class="seite"><div class="w"><a href="#clubs">Zurück zu allen Clubs</a><div class="clubkopf">${wappen(v)}<div><h1>${esc(v.n)}</h1>${haken}</div></div>
+ <div class="karte" style="max-width:620px;margin-bottom:36px">${liste([['Liga',v.l],['Regionalverband',v.v],['Website',v.web]])}</div>
+ <h2 style="margin-bottom:18px">Spieler auf Tactico</h2>${l.length?`<div class="kabine">${l.map(karte).join('')}</div>`:'<p>Noch kein Spieler von diesem Verein hat ein Profil.</p>'}<p class="klein" style="margin-top:16px">${v.id=='antrag'?'Dein Verein, nur in diesem Entwurf sichtbar':'Beispielverein'}</p></div></section>`;
+}
+/* Verein verifizieren: Die offizielle E-Mail muss zur Website passen, sonst braucht es eine Bestätigung vom Vorstand */
+const domain=x=>(x||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/?#]/)[0];
+const mailOk=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((x||'').trim());
+const mailPasst=()=>{const d=domain(S.form['v-web']),m=(S.form['v-mail']||'').trim().toLowerCase().split('@')[1]||'';return !!d&&(m==d||m.endsWith('.'+d));};
+const brauchtBeleg=()=>mailOk(S.form['v-mail'])&&!!domain(S.form['v-web'])&&!mailPasst();
+const belegText=()=>S.form['v-beleg']?`Ausgewählt: ${esc(S.form['v-beleg'])}`:'PDF oder Foto, vom Vorstand unterschrieben';
+function verifizieren(){
+ if(S.antrag){ const d=S.vdec.antrag, v=S.antrag;
+  return seite('Verein verifizieren','',`<div class="karte"><div class="reihe" style="flex-wrap:nowrap;gap:20px">${wappen(v)}<div><h2>${esc(v.n)}</h2><p>${d=='ok'?haken:d=='no'?'<b>Antrag abgelehnt</b>':'<b>In Prüfung</b>'}</p></div></div>
+  ${d=='no'?'<p style="margin:18px 0">Die Angaben haben nicht gereicht. Du kannst den Antrag anpassen und nochmals schicken.</p>':`<ol class="ablauf">${['Antrag ausgefüllt','Tactico prüft Verein, E-Mail und Funktion','Der Verein bekommt das Häkchen'].map((x,i)=>{const f=i==0||d=='ok';return `<li><i style="${f?'':'background:var(--hell);color:var(--navy)'}">${f?'✓':i+1}</i>${x}</li>`}).join('')}</ol>`}
+  <div class="reihe">${d=='ok'?'<a class="btn navy" href="#club-antrag">Zur Vereinsseite</a>':'<a class="btn navy" href="#clubs">Zu den Clubs</a>'}<button class="btn linie" id="v-neu">Antrag ändern</button></div><p class="klein" style="margin-top:16px">Im Entwurf wird noch nichts gesendet. Unter <a href="#bildkontrolle">Kontrolle (Team)</a> kannst du den Antrag selbst freigeben.</p></div>`);
+ }
+ return seite('Verein verifizieren','Damit niemand einen Verein erfinden kann, prüfen wir jeden Antrag von Hand.',`<form id="vf" class="karte" novalidate><h2>Dein Verein</h2><div class="g g3" style="margin-top:20px">
+  <label class="f">Name vom Verein<input id="v-name" value="${F('v-name')}" placeholder="z. B. FC Musterdorf" autocomplete="organization"></label><label class="f">Liga der ersten Mannschaft${ligaWahl('v-liga',S.form['v-liga']||'3. Liga')}</label><label class="f">Regionalverband${wahl('v-verband',VERBAENDE)}</label>
+  <label class="f">Website vom Verein<input id="v-web" value="${F('v-web')}" placeholder="fcmusterdorf.ch" inputmode="url" autocapitalize="none"></label><label class="f">Vereinsnummer beim SFV (falls bekannt)<input id="v-nr" value="${F('v-nr')}" inputmode="numeric"></label>
+  <label class="f">Logo (freiwillig)<input type="file" id="v-logo" accept="image/*"></label></div>
+  <h2 style="margin-top:34px">Du</h2><div class="g g3" style="margin-top:20px"><label class="f">Vor- und Nachname<input id="v-wer" value="${F('v-wer')}" autocomplete="name"></label><label class="f">Funktion${wahl('v-funktion',['Präsidium','Vorstand','Sekretariat','Sportchef/in','Juniorenobmann/-frau','Trainer/in'])}</label><label class="f">Offizielle E-Mail vom Verein<input id="v-mail" type="email" value="${F('v-mail')}" placeholder="info@fcmusterdorf.ch" autocomplete="email"></label></div>
+  <div class="hinweis" style="margin-top:20px"><b>So prüfen wir.</b> Am schnellsten geht es, wenn die E-Mail zur Website gehört, zum Beispiel info@fcmusterdorf.ch.<div id="v-belegteil" style="margin-top:14px" ${brauchtBeleg()?'':'hidden'}><label class="f">Deine E-Mail gehört nicht zur Website. Lade bitte eine Bestätigung vom Verein hoch.<input type="file" id="v-beleg" accept="application/pdf,image/*"></label><p class="klein" id="v-belegname" style="margin-top:6px">${belegText()}</p></div></div>
+  <label class="check" style="margin-top:14px"><input type="checkbox" id="v-darf" ${S.form['v-darf']?'checked':''}> Ich darf diesen Verein offiziell vertreten.</label>
+  ${S.verr.length?`<div role="alert" style="margin-top:16px">${S.verr.map(e=>`<p class="fehler">${e}</p>`).join('')}</div>`:''}
+  <div class="reihe" style="margin-top:24px"><button class="btn navy">Antrag absenden</button></div></form>
+ <div class="g g3" style="margin-top:20px">${[['Häkchen','Alle sehen, dass euer Verein echt ist.'],['Eigene Vereinsseite','Mit Logo, Liga und Website.'],['Eure Spieler','Profile aus eurem Verein erscheinen auf eurer Seite.']].map(([a,b])=>`<div class="karte"><h3>${a}</h3><p style="margin-top:6px">${b}</p></div>`).join('')}</div>`);
+}
+function vereinPruefen(){
+ const f=S.form,e=[];
+ if(!(f['v-name']||'').trim()) e.push('Bitte den Namen vom Verein angeben.');
+ if(!/^[^\s.]+(\.[^\s.]+)+$/.test(domain(f['v-web']))) e.push('Bitte die Website vom Verein angeben, zum Beispiel fcmusterdorf.ch.');
+ if(!(f['v-wer']||'').trim()) e.push('Bitte deinen Namen angeben.');
+ if(!mailOk(f['v-mail'])) e.push('Bitte die offizielle E-Mail vom Verein angeben.');
+ else if(brauchtBeleg()&&!f['v-beleg']) e.push('Bitte die Bestätigung vom Verein hochladen, weil die E-Mail nicht zur Website gehört.');
+ if(!f['v-darf']) e.push('Bitte bestätigen, dass du den Verein vertreten darfst.');
+ if(gepruefte().some(v=>v.id!='antrag'&&v.n.toLowerCase()==(f['v-name']||'').trim().toLowerCase())) e.push('Dieser Verein ist schon verifiziert.');
+ return e;
+}
+function antragAus(f){
+ const n=f['v-name'].trim(), w=n.split(/\s+/);
+ return {id:'antrag',n,k:(w.length>1?w.map(x=>x.length<=3&&x==x.toUpperCase()?x:x[0]).join(''):n).slice(0,4).toUpperCase(),l:f['v-liga']||'3. Liga',v:f['v-verband']||VERBAENDE[0],web:domain(f['v-web']),mail:f['v-mail'].trim(),wer:`${f['v-wer'].trim()}, ${f['v-funktion']||'Präsidium'}`,nr:f['v-nr']||'',beleg:brauchtBeleg()?f['v-beleg']:'',farbe:['#fff','#0A1138'],ok:false};
+}
 const uebKarte=u=>`<a class="spieler" href="#uebung-${u.id}">${skizze(u.bilder[0])}<div class="info"><h3>${u.t}</h3><p>${u.x}</p>${liste([['Stufe',u.a],['Dauer',u.m],['Spieler',u.s]])}</div></a>`;
 const uebListe=()=>`<div class="kabine breit">${UEBUNGEN.filter(u=>S.stufe=='Alle'||u.gr.includes(S.stufe)).map(uebKarte).join('')}</div>`;
 const coaching=()=>seite('Coaching','Fertige Übungen mit Zeichnung, Ablauf und Tipps. Jede gibt es auch als PDF zum Ausdrucken.',`<div class="reihe zwischen" style="margin-bottom:24px"><div class="reihe" id="ueb-stufe">${[['Alle','Alle'],['Kinder','Kinder (G bis E)'],['Junioren','Junioren (D bis A)'],['Aktive','Aktive']].map(([k,n])=>`<button class="chip ${S.stufe==k?'on':''}" data-stufe="${k}" aria-pressed="${S.stufe==k}">${n}</button>`).join('')}</div><a class="btn gelb" href="uebungen/alle-uebungen.pdf" target="_blank" rel="noopener">Alle Übungen als PDF</a></div><div id="ueb-liste">${uebListe()}</div>`);
@@ -343,7 +407,7 @@ function treffer(){
 function profil(id){
  const p=SPIELER.find(x=>x.id==id)||SPIELER[0];
  return `<section class="seite"><div class="w"><a href="#transfermarkt">Zurück zum Transfermarkt</a>
- <div class="profil">${portrait(p)}<div><h1>${p.n}</h1><p style="font-size:19px;font-weight:650">${p.p}, Nummer ${p.nr}</p>${liste([geboren(p),['Verein',p.c],['Liga',p.l],['Region',p.r],['Starker Fuss',p.f],['Spiele',p.spiele??'Daten folgen']])}<div class="reihe" style="margin-top:22px"><button class="btn gelb" data-toast="Profil teilen kommt mit dem Start.">Profil teilen</button><button class="btn linie" data-toast="Folgen kommt mit dem Start.">Folgen</button></div></div></div>
+ <div class="profil">${portrait(p)}<div><h1>${p.n}</h1><p style="font-size:19px;font-weight:650">${p.p}, Nummer ${p.nr}</p>${liste([geboren(p),['Verein',p.c+(gepruefte().some(v=>v.n==p.c)?' ✓':'')],['Liga',p.l],['Region',p.r],['Starker Fuss',p.f],['Spiele',p.spiele??'Daten folgen']])}<div class="reihe" style="margin-top:22px">${gepruefte().filter(v=>v.n==p.c).map(v=>`<a class="btn navy" href="#club-${v.id}">Zum Verein</a>`).join('')}<button class="btn gelb" data-toast="Profil teilen kommt mit dem Start.">Profil teilen</button><button class="btn linie" data-toast="Folgen kommt mit dem Start.">Folgen</button></div></div></div>
  <div class="g g2"><div class="karte"><h3 style="margin-bottom:10px">Statistik Saison 2026/27</h3><p>Anzahl Spiele, Tore und Resultate erscheinen hier, sobald die genauen Daten vorliegen.</p></div>
  <div class="karte"><h3 style="margin-bottom:10px">Highlights</h3><p>Noch kein Clip hochgeladen.</p></div></div>
  <p class="klein" style="margin-top:16px">Beispielprofil</p></div></section>`;
@@ -392,21 +456,25 @@ const konto=()=>seite('Mein Konto','',`<div class="karte reihe zwischen" style="
  <div class="karte" style="margin-top:20px"><h3 style="margin-bottom:10px">Einstellungen</h3><label class="check"><input type="checkbox" id="k-pub" checked> Profil öffentlich im Transfermarkt</label><label class="check"><input type="checkbox" id="k-mail" checked> E-Mail bei neuen Taktiken</label><label class="check"><input type="checkbox" id="k-trainer"> Trainer dürfen mich kontaktieren</label></div><p class="klein" style="margin-top:14px">Beispielkonto</p>`);
 function kontrolle(){
  const offen=PRUEFUNG.filter((r,i)=>!S.dec[i]).length, frei=37+Object.values(S.dec).filter(d=>d=='ok').length;
- return seite('Bildkontrolle','Nur für das Tactico-Team. Erlaubt sind: heller, neutraler Hintergrund, Gesicht frontal, keine Filter, nur eine Person.',`<p style="font-size:20px;font-weight:750;margin-bottom:18px">${offen} Bilder offen, ${frei} von 100 Gratis-Plätzen vergeben (Beispieldaten)</p>
+ const vo=alleVereine().filter(v=>!v.ok);
+ return seite('Kontrolle','Nur für das Tactico-Team. Hier gibst du Vereine und Profilbilder frei.',`<h2>Vereine</h2><p style="font-size:20px;font-weight:750;margin:10px 0 18px">${vo.filter(v=>!S.vdec[v.id]).length} Anträge offen</p>
+ <div class="g">${vo.map(v=>{const d=S.vdec[v.id];return `<div class="karte pruef">${wappen(v)}<div><h3>${esc(v.n)}</h3><p>${esc(v.l)}, ${esc(v.v)}${v.nr?', Vereinsnummer '+esc(v.nr):''}</p><p>${esc(v.wer)}</p><p>${esc(v.web)} und ${esc(v.mail)}</p><p><b>${v.beleg?'E-Mail passt nicht zur Website, Bestätigung: '+esc(v.beleg):'E-Mail passt zur Website'}</b></p></div><div class="reihe akt">${d?`<b>${d=='ok'?'✓ Verifiziert, steht jetzt bei den Clubs':'Abgelehnt, Verein bekommt eine E-Mail'}</b><button class="btn linie" data-vundo="${v.id}">Rückgängig</button>`:`<button class="btn navy" data-vok="${v.id}">Verifizieren</button><button class="btn linie" data-vno="${v.id}">Ablehnen</button>`}</div></div>`}).join('')}</div>
+ <p class="klein" style="margin:14px 0 44px">Vor dem Verifizieren: Website öffnen und schauen, ob die Person dort mit dieser Funktion steht. Im Zweifel die Nummer auf der Website anrufen.</p>
+ <h2>Profilbilder</h2><p style="margin:8px 0">Erlaubt sind: heller, neutraler Hintergrund, Gesicht frontal, keine Filter, nur eine Person.</p><p style="font-size:20px;font-weight:750;margin-bottom:18px">${offen} Bilder offen, ${frei} von 100 Gratis-Plätzen vergeben (Beispieldaten)</p>
  <div class="g">${PRUEFUNG.map((r,i)=>{const d=S.dec[i];return `<div class="karte pruef"><div class="foto" style="background:${r.bg}">${figur()}</div><div><h3>${r.n}</h3><p>${r.c}, ${r.t}</p><p>${r.note}</p></div><div class="reihe akt">${d?`<b>${d=='ok'?'✓ Freigegeben, Account wird erstellt':'Abgelehnt, Spieler bekommt eine E-Mail'}</b><button class="btn linie" data-undo="${i}">Rückgängig</button>`:`<button class="btn navy" data-ok="${i}">Freigeben</button><button class="btn linie" data-no="${i}">Ablehnen</button>`}</div></div>`}).join('')}</div><p class="klein" style="margin-top:14px">Bei «Ablehnen» bekommt der Spieler den Grund per E-Mail und kann gratis ein neues Bild hochladen.</p>`);
 }
 
 /* ---------- Navigation ---------- */
-const SEITEN={start,taktiken,board:eigen,abo,clubs,transfermarkt:markt,coaching,registrieren,konto,bildkontrolle:kontrolle};
-const ALT={videos:'taktiken',preise:'abo',vereine:'clubs',uebungen:'coaching'}; // alte Links funktionieren weiter
+const SEITEN={start,taktiken,board:eigen,abo,clubs,transfermarkt:markt,coaching,registrieren,konto,bildkontrolle:kontrolle,'verein-verifizieren':verifizieren};
+const ALT={videos:'taktiken',preise:'abo',vereine:'clubs',kontrolle:'bildkontrolle',uebungen:'coaching'}; // alte Links funktionieren weiter
 let letzte='';
 function zeichne(springen){
  let h=location.hash.slice(1)||'start'; h=ALT[h]||h;
  const ti=h.startsWith('taktik-')?TAKTIKEN.findIndex(t=>'taktik-'+t.id==h):-1; if(ti>=0){S.takt=ti;S.filter='Alle';}
- const v=h.startsWith('spieler-')||h.startsWith('uebung-')?h:h.startsWith('taktik-')?'taktiken':SEITEN[h]?h:'start';
+ const v=h.startsWith('spieler-')||h.startsWith('uebung-')||h.startsWith('club-')?h:h.startsWith('taktik-')?'taktiken':SEITEN[h]?h:'start';
  halt();
- $('#app').innerHTML=v.startsWith('spieler-')?profil(v.slice(8)):v.startsWith('uebung-')?uebung(v.slice(7)):SEITEN[v]();
- const an=v.startsWith('spieler-')?'transfermarkt':v.startsWith('uebung-')?'coaching':v=='board'?'taktiken':v;
+ $('#app').innerHTML=v.startsWith('spieler-')?profil(v.slice(8)):v.startsWith('uebung-')?uebung(v.slice(7)):v.startsWith('club-')?club(v.slice(5)):SEITEN[v]();
+ const an=v.startsWith('spieler-')?'transfermarkt':v.startsWith('uebung-')?'coaching':v.startsWith('club-')||v=='verein-verifizieren'?'clubs':v=='board'?'taktiken':v;
  $$('.links a,.tabs a').forEach(a=>{const o=a.getAttribute('href')=='#'+an;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
  messen(); bild(); male();
  if(springen){ const z=v=='start'&&h!='start'&&document.getElementById(h); if(z) z.scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); if(ti>=0){ $('.board').scrollIntoView({behavior:'instant'}); spiele(); } }
@@ -438,6 +506,8 @@ document.addEventListener('click',e=>{
  else if(d.stufe){S.stufe=d.stufe;$$('#ueb-stufe button').forEach(x=>{const o=x.dataset.stufe==S.stufe;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#ueb-liste').innerHTML=uebListe();merken();}
  else if(b.id=='tm-leer'){Object.assign(S,{pos:'Alle',liga:'Alle',jg:'Alle',q:''});neu();}
  else if(d.ok){S.dec[d.ok]='ok';neu();} else if(d.no){S.dec[d.no]='no';neu();} else if(d.undo){delete S.dec[d.undo];neu();}
+ else if(d.vok){S.vdec[d.vok]='ok';neu();} else if(d.vno){S.vdec[d.vno]='no';neu();} else if(d.vundo){delete S.vdec[d.vundo];neu();}
+ else if(b.id=='v-neu'){S.antrag=null;delete S.vdec.antrag;zeichne(true);}
  else if(d.toast) toast(d.toast);
  else if(b.id=='abo-knopf'){S.abo=!S.abo;neu();toast(S.abo?'Profil Plus ist wieder aktiv.':'Abo gekündigt. Läuft bis Ende Monat.');}
  else if(b.id=='zurueck'){S.step--;S.errs=[];neu();}
@@ -455,6 +525,8 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id.startsWith('t-')){const k=t.id.slice(2),o=S.brett;if(k=='geg'){o.geg=t.checked;brettNeu();}else if(k=='f'){o.f=t.value;brettNeu();}else{o[k]=t.type=='range'?+t.value:t.value;o.stil='';umbau();}return;}
  if(t.id=='tm-q'){S.q=t.value;$('#treffer').innerHTML=treffer();}
+ if(t.id=='cl-q'||t.id=='cl-v'){S[t.id=='cl-q'?'cq':'cv']=t.value;$('#club-liste').innerHTML=clubListe();}
+ if(t.id.startsWith('v-')&&t.type!='file'){S.form[t.id]=t.type=='checkbox'?t.checked:t.value;$('#v-belegteil').hidden=!brauchtBeleg();}
  if(t.id=='tm-jg'){S.jg=t.value;$('#treffer').innerHTML=treffer();}
  if(t.id=='tm-liga'){S.liga=t.value;$('#treffer').innerHTML=treffer();}
  if(t.id.startsWith('r-')&&t.type!='file'){S.form[t.id]=t.type=='checkbox'?t.checked:t.value;if(t.id=='r-geb')$('#eltern').hidden=!jung();}
@@ -463,11 +535,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.name=='plan'){S.plan=t.value;neu();} else if(t.name=='pay'){S.pay=t.value;neu();}
+ else if(t.id=='v-logo'){if(S.vlogo)URL.revokeObjectURL(S.vlogo);S.vlogo=t.files[0]?URL.createObjectURL(t.files[0]):null;}
+ else if(t.id=='v-beleg'){S.form['v-beleg']=t.files[0]?.name||'';$('#v-belegname').innerHTML=belegText();}
  else if(t.id=='r-foto'&&t.files[0]){if(S.photo)URL.revokeObjectURL(S.photo);S.photo=URL.createObjectURL(t.files[0]);S.errs=[];neu();}
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id=='wl'){S.sent=true;tausche('#tor',tor());bild();}
+ if(e.target.id=='vf'){S.verr=vereinPruefen();if(S.verr.length)neu();else{S.antrag=antragAus(S.form);zeichne(true);}}
  if(e.target.id=='reg'){S.errs=pruefe();if(!S.errs.length){S.step++;zeichne(true);}else neu();}
 });
 addEventListener('hashchange',()=>zeichne(true));
@@ -476,6 +551,6 @@ let warHoch=hoch(); addEventListener('resize',()=>{messen();anstoss();if(hoch()!
 document.fonts?.ready.then(()=>{messen();bild();});
 document.fonts?.load?.('900 100px Archivo').then(()=>{messen();bild();}).catch(()=>{});
 
-const los=d=>{ if(d&&typeof d=='object') Object.assign(S,d,{photo:null}); if(S.step>2&&!S.photo&&S.step<4) S.step=2; zeichne(true); };
+const los=d=>{ if(d&&typeof d=='object') Object.assign(S,d,{photo:null,vlogo:null}); if(S.step>2&&!S.photo&&S.step<4) S.step=2; zeichne(true); };
 window.claude?.hot?.ready?window.claude.hot.ready(los):los(window.claude?.hot?.data??{});
 }

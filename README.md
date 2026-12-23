@@ -19,7 +19,7 @@ Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transferm
 - Oder in VS Code die Erweiterung **Live Server** installieren, Rechtsklick auf `index.html` → **Open with Live Server**. Dann lädt die Seite bei jeder Änderung automatisch neu.
 
 ## Seiten (über die Adresse nach dem #)
-`#start`, `#taktiken`, `#taktik-falsche-neun` (startet eine Taktik direkt), `#board`, `#abo`, `#clubs`, `#transfermarkt`, `#coaching`, `#uebung-rondo`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
+`#start`, `#taktiken`, `#taktik-falsche-neun` (startet eine Taktik direkt), `#board`, `#abo`, `#clubs`, `#club-fc-musterdorf`, `#verein-verifizieren`, `#transfermarkt`, `#coaching`, `#uebung-rondo`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
 
 Jeder Buchstabe von TACTICO ist ein Menü: **T**aktiken, **A**bo, **C**lubs, **T**ransfermarkt, **I**ch, **C**oaching, **O**nline gehen.
 
@@ -29,7 +29,10 @@ Bild (Hochformat 4:5) in den Ordner legen und in `app.js` beim Spieler unter `fo
 ## Video zu einer Übung einfügen
 In `uebungen.js` bei der Übung unter `video` einen YouTube-Link oder eine Videodatei eintragen, zum Beispiel `video:'videos/rondo.mp4'`.
 
+## Vereine
+Berühmte Teams stehen nur bei den Taktiken. Unter Clubs erscheinen geprüfte Schweizer Vereine aus der Liste `VEREINE` in `app.js` (`ok:true` = geprüft). Anträge kommen über `#verein-verifizieren` und werden unter `#bildkontrolle` freigegeben. Im Entwurf bleibt alles im Browser, zum Start braucht es einen Server mit Login und E-Mail-Versand.
+
 ## Farben
 Rasen `#2C8526` · Dunkler Rasen `#1B5C1A` · Kreide `#FFFFFF` · Navy `#0A1138` · Gelbe Karte `#FFE11F` · Rote Karte `#E2231A`
 
-Die Spieler im Transfermarkt und ihre Zahlen sind Beispieldaten. Die Aufstellungen der Profiteams zeigen das Prinzip, die Laufwege sind vereinfacht.
+Die Vereine unter Clubs, die Spieler im Transfermarkt und ihre Zahlen sind Beispieldaten. Die Aufstellungen der Profiteams zeigen das Prinzip, die Laufwege sind vereinfacht.

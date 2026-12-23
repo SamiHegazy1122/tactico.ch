@@ -116,8 +116,14 @@ header{position:sticky;top:0;z-index:20;background:var(--tief);border-bottom:3px
 .enden{display:flex;justify-content:space-between;font-size:14px;font-weight:550}.enden i{font-style:normal}
 #tipps{padding:0;list-style:none;display:grid;gap:8px;margin:18px 0}
 .gross{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
-.club{padding:16px}.club svg{width:100%;border-radius:6px;margin-bottom:14px}.club h3{margin-bottom:6px}
-.club a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:46px;border-top:2px solid var(--navy);text-decoration:none}.club a:hover b,a.zeile:hover h3{text-decoration:underline}
+.club{display:flex;gap:18px;align-items:center;text-decoration:none;transition:transform .2s}.club:hover{transform:translateY(-4px)}.club p{margin:4px 0 8px}
+.club>div,.clubkopf>div,.wappen+div{min-width:0;overflow-wrap:anywhere}
+.wappen{width:72px;height:83px;object-fit:contain;flex:none}.clubkopf .wappen{width:120px;height:138px}
+.clubkopf{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin:18px 0 32px}.clubkopf h1{margin-bottom:12px}
+.haken{display:inline-flex;gap:7px;align-items:center;font-weight:750;font-size:16px}.haken svg{width:20px;height:20px}
+.clubkopf .haken{background:#fff;color:var(--navy);padding:7px 13px;border-radius:6px}
+.f input[type=file]{padding:11px 12px}
+a.zeile:hover h3{text-decoration:underline}
 a.zeile{text-decoration:none}
 .ansagen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-top:18px}
 .ansagen p{font-size:clamp(18px,1.7vw,22px);font-weight:750;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
@@ -128,7 +134,7 @@ a.zeile{text-decoration:none}
 @media(max-width:860px){.takt{grid-template-columns:minmax(0,1fr)}.eigen{grid-template-columns:minmax(0,1fr)}.eigen .board{order:-1}
  .liste{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*clamp(16px,3vw,32px));padding:4px clamp(16px,3vw,32px) 10px;scroll-padding:16px}.liste button{flex:0 0 auto;max-width:230px;scroll-snap-align:start}}
 
-/* Clubs und Coaching */
+/* Listen */
 .zeile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 0;border-top:2px solid var(--navy)}
 .zeile:last-child{border-bottom:2px solid var(--navy)}
 .zeile p{color:var(--grau)}
