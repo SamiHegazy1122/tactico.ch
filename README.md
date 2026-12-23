@@ -6,6 +6,9 @@ Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transferm
 - `index.html` – Grundgerüst: Kopfzeile, Fusszeile, Menüleiste fürs Handy
 - `app.js` – alle Seiten, Texte und Animationen (die Texte stehen ganz oben unter «Inhalte»)
 - `taktiken.js` – alle Taktiken, Spieler, Formationen und Spielstile fürs Board (oben steht, wie man eine neue Taktik einträgt)
+- `uebungen.js` – alle Coaching-Übungen mit Zeichnungen (oben steht, wie man eine neue einträgt)
+- `uebungen/` – die fertigen PDFs, eins pro Übung und `alle-uebungen.pdf`
+- `werkzeug/pdf-erstellen.js` – erstellt die PDFs neu, wenn sich eine Übung geändert hat
 - `style.css` – Farben und Gestaltung
 - `rasen.jpg`, `kreide.jpg`, `ball.webp` – Rasen, aufgemalte Buchstaben und rollender Ball (selbst erstellt)
 - `archivo.woff2` – Schrift Archivo (Lizenz: SIL Open Font License 1.1, https://github.com/Omnibus-Type/Archivo)
@@ -16,12 +19,15 @@ Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transferm
 - Oder in VS Code die Erweiterung **Live Server** installieren, Rechtsklick auf `index.html` → **Open with Live Server**. Dann lädt die Seite bei jeder Änderung automatisch neu.
 
 ## Seiten (über die Adresse nach dem #)
-`#start`, `#taktiken`, `#taktik-falsche-neun` (startet eine Taktik direkt), `#board`, `#abo`, `#clubs`, `#transfermarkt`, `#coaching`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
+`#start`, `#taktiken`, `#taktik-falsche-neun` (startet eine Taktik direkt), `#board`, `#abo`, `#clubs`, `#transfermarkt`, `#coaching`, `#uebung-rondo`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
 
 Jeder Buchstabe von TACTICO ist ein Menü: **T**aktiken, **A**bo, **C**lubs, **T**ransfermarkt, **I**ch, **C**oaching, **O**nline gehen.
 
 ## Spielerfoto einfügen
 Bild (Hochformat 4:5) in den Ordner legen und in `app.js` beim Spieler unter `foto` den Dateinamen eintragen, zum Beispiel `foto:'luca.jpg'`. Unter `spiele` kommt die Anzahl Spiele, sobald sie bekannt ist. Die Ligen stehen in der Liste `LIGEN`.
+
+## Video zu einer Übung einfügen
+In `uebungen.js` bei der Übung unter `video` einen YouTube-Link oder eine Videodatei eintragen, zum Beispiel `video:'videos/rondo.mp4'`.
 
 ## Farben
 Rasen `#2C8526` · Dunkler Rasen `#1B5C1A` · Kreide `#FFFFFF` · Navy `#0A1138` · Gelbe Karte `#FFE11F` · Rote Karte `#E2231A`

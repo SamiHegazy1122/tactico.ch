@@ -41,12 +41,6 @@ const LIGEN=[
  {g:'Senioren',l:['Senioren 30+','Senioren 40+','Senioren 50+']},
  {g:'Futsal',l:['Swiss Futsal Premier League','Futsal, andere Liga']}
 ];
-const UEBUNGEN=[
- {t:'Rondo 4 gegen 1',a:'E- bis D-Junioren',m:'15 Min.',x:'Ballsicherheit und Freilaufen unter Druck.'},
- {t:'Pressing-Spiel 6 gegen 6',a:'C-Junioren',m:'20 Min.',x:'Gemeinsam anlaufen, Passwege zustellen, Ball erobern.'},
- {t:'Aufbau über den Goalie',a:'B- bis A-Junioren',m:'25 Min.',x:'Flach rausspielen gegen hohes Pressing.'},
- {t:'Abschluss nach Flanke',a:'Aktive',m:'20 Min.',x:'Laufwege im Strafraum: erster Pfosten, zweiter Pfosten, Rückraum.'}
-];
 const REGELN=[
  {q:'Gibt es Abseits beim Einwurf?',a:'Nein. Beim Einwurf gibt es kein Abseits.'},
  {q:'Rückpass mit dem Kopf: Darf der Goalie den Ball in die Hand nehmen?',a:'Ja. Verboten ist nur der absichtliche Pass mit dem Fuss.'},
@@ -64,7 +58,7 @@ const ABOS=[
 ];
 
 /* ---------- Zustand ---------- */
-const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',jg:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
+const S={takt:0,filter:'Alle',brett:null,regel:{},pos:'Alle',liga:'Alle',jg:'Alle',stufe:'Alle',q:'',step:1,plan:'profil',pay:'twint',form:{},errs:[],abo:true,dec:{},sent:false,photo:null};
 const merken=()=>{try{window.claude?.hot?.snapshot?.(()=>({...S,photo:null}))}catch(e){}};
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(ruhig) document.documentElement.classList.add('ruhig');
@@ -238,8 +232,8 @@ function start(){
  <section class="teil weiss"><div class="w zwei">
   <div><h2>Die grossen Teams</h2><p>Jedes Team steht für eine Idee, die den Fussball verändert hat.</p>
    <div class="zeilen">${['falsche-neun','konter','zentrum','gegenpressing'].map(id=>TAKTIKEN.find(t=>t.id==id)).map(t=>`<a class="zeile" href="#taktik-${t.id}"><h3>${t.c} ${t.j}</h3><span>${t.t}</span></a>`).join('')}</div><a class="btn navy" href="#clubs">Alle Clubs</a></div>
-  <div><h2>Dein nächstes Training</h2><p>Fertige Übungen für Juniorentrainer, gratis als PDF.</p>
-   <div class="zeilen">${UEBUNGEN.map(e=>`<div class="zeile"><h3>${e.t}</h3><span>${e.m}</span></div>`).join('')}</div><a class="btn navy" href="#coaching">Alle Übungen</a></div>
+  <div><h2>Dein nächstes Training</h2><p>Fertige Übungen von den G-Junioren bis zu den Aktiven, gratis als PDF.</p>
+   <div class="zeilen">${UEBUNGEN.slice(0,5).map(e=>`<div class="zeile"><h3><a href="#uebung-${e.id}">${e.t}</a></h3><span>${e.m}</span></div>`).join('')}</div><a class="btn navy" href="#coaching">Alle Übungen</a></div>
  </div></section>
 
  <section class="teil"><div class="w"><div class="kopf"><h2>Weisst du es besser als der Schiri?</h2><p>Hinter Tactico steht ein aktiver Schiedsrichter aus dem Aargau. Tippe auf eine Karte für die Antwort.</p></div>${regeln()}</div></section>
@@ -317,10 +311,27 @@ const mini=t=>`<svg viewBox="-1 -1 102 66" aria-hidden="true"><rect width="100" 
 const clubs=()=>{ const namen=[...new Set(TAKTIKEN.map(t=>t.c))];
  return seite('Clubs','Die grossen Teams und ihre Taktik. Tippe auf eine Taktik und sie läuft am Board ab.',`<div class="g gross">${namen.map(c=>{const l=TAKTIKEN.filter(t=>t.c==c);return `<div class="karte club">${mini(l[0])}<h3>${c}</h3>${l.map(t=>`<a href="#taktik-${t.id}"><b>${t.t}</b><span>${t.j}</span></a>`).join('')}</div>`}).join('')}</div>
  <div class="karte reihe zwischen" style="margin-top:20px"><div><h3>Welches Team fehlt?</h3><p>Sag uns, welche Taktik wir als Nächstes erklären sollen.</p></div><button class="btn navy" data-toast="Danke! Vorschläge sammeln wir ab dem Start.">Team vorschlagen</button></div>`); };
-const coaching=()=>seite('Coaching','Übungen für Juniorentrainer. Jedes PDF zeigt Aufbau, Ablauf und Coaching-Punkte.',`<div class="karte">${UEBUNGEN.map(e=>`<div class="zeile"><div><h3>${e.t}</h3><p>${e.x}</p><p><b>${e.a}, ${e.m}</b></p></div><button class="btn navy" data-toast="Das PDF zu «${e.t}» kommt mit dem Start der Website.">PDF</button></div>`).join('')}</div>`);
+const uebKarte=u=>`<a class="spieler" href="#uebung-${u.id}">${skizze(u.bilder[0])}<div class="info"><h3>${u.t}</h3><p>${u.x}</p>${liste([['Stufe',u.a],['Dauer',u.m],['Spieler',u.s]])}</div></a>`;
+const uebListe=()=>`<div class="kabine breit">${UEBUNGEN.filter(u=>S.stufe=='Alle'||u.gr.includes(S.stufe)).map(uebKarte).join('')}</div>`;
+const coaching=()=>seite('Coaching','Fertige Übungen mit Zeichnung, Ablauf und Tipps. Jede gibt es auch als PDF zum Ausdrucken.',`<div class="reihe zwischen" style="margin-bottom:24px"><div class="reihe" id="ueb-stufe">${[['Alle','Alle'],['Kinder','Kinder (G bis E)'],['Junioren','Junioren (D bis A)'],['Aktive','Aktive']].map(([k,n])=>`<button class="chip ${S.stufe==k?'on':''}" data-stufe="${k}" aria-pressed="${S.stufe==k}">${n}</button>`).join('')}</div><a class="btn gelb" href="uebungen/alle-uebungen.pdf" target="_blank" rel="noopener">Alle Übungen als PDF</a></div><div id="ueb-liste">${uebListe()}</div>`);
+// Video: YouTube-Link oder Videodatei, sonst der Platz dafür
+function film(v){
+ if(!v) return '<p>Das Video zu dieser Übung folgt.</p>';
+ const y=v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+ return y?`<iframe class="film" src="https://www.youtube-nocookie.com/embed/${y[1]}" title="Video zur Übung" allowfullscreen loading="lazy"></iframe>`:`<video class="film" src="${esc(v)}" controls playsinline preload="metadata"></video>`;
+}
+function uebung(id){
+ const u=UEBUNGEN.find(x=>x.id==id)||UEBUNGEN[0], li=l=>l.map(x=>`<li>${x}</li>`).join('');
+ return `<section class="seite uebung"><div class="w"><a href="#coaching">Zurück zu allen Übungen</a><div class="reihe zwischen kopf"><div><h1>${u.t}</h1><p>${u.x}</p></div><a class="btn gelb" href="uebungen/${u.id}.pdf" target="_blank" rel="noopener">PDF öffnen</a></div>
+ <div class="g g2">${u.bilder.map((b,i)=>`<figure>${skizze(b)}<figcaption>Bild ${i+1}: ${b.t}</figcaption></figure>`).join('')}</div>${LEGENDE}
+ <div class="g g2"><div class="karte">${liste([['Stufe',u.a],['Dauer',u.m],['Spieler',u.s],['Feld',u.f],['Material',u.mat]])}</div><div class="karte"><h3>Aufbau</h3><ul>${li(u.auf)}</ul></div>
+ <div class="karte"><h3>Ablauf</h3><ol>${li(u.abl)}</ol></div><div class="karte"><h3>Darauf achten</h3><ul>${li(u.co)}</ul></div>
+ <div class="karte"><h3>Anpassen</h3><p><b>Leichter:</b> ${u.lei}</p><p style="margin-top:8px"><b>Schwerer:</b> ${u.sch}</p></div><div class="karte"><h3>Video</h3>${film(u.video)}</div></div></div></section>`;
+}
 
 function markt(){
- const jg=['Alle',...[...new Set(SPIELER.map(jahr))].sort().reverse()];
+ // Alle Jahrgänge vom Mindestalter 16 bis 1960
+ const neuster=new Date().getFullYear()-16, jg=['Alle',...Array.from({length:neuster-1959},(_,i)=>String(neuster-i))];
  return seite('Transfermarkt','Spieler aus dem Schweizer Amateurfussball an einem Ort. Ohne Marktwert, denn hier zählt die Leistung.',`<div class="karte" style="margin-bottom:26px"><div class="suche"><label class="f">Suche<input id="tm-q" type="search" placeholder="Spieler, Verein oder Region" value="${esc(S.q)}"></label><label class="f">Liga${ligaWahl('tm-liga',S.liga,false,true)}</label><label class="f">Jahrgang<select id="tm-jg">${jg.map(l=>`<option ${S.jg==l?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="reihe" id="tm-pos">${['Alle','Torhüter','Verteidigung','Mittelfeld','Sturm'].map(k=>`<button class="chip ${S.pos==k?'on':''}" data-pos="${k}" aria-pressed="${S.pos==k}">${k}</button>`).join('')}</div></div><div id="treffer">${treffer()}</div>
  <div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Du fehlst hier noch?</h3><p>Die ersten 100 Profile sind gratis.</p></div><a class="btn navy" href="#registrieren">Profil erstellen</a></div>`);
@@ -392,10 +403,10 @@ let letzte='';
 function zeichne(springen){
  let h=location.hash.slice(1)||'start'; h=ALT[h]||h;
  const ti=h.startsWith('taktik-')?TAKTIKEN.findIndex(t=>'taktik-'+t.id==h):-1; if(ti>=0){S.takt=ti;S.filter='Alle';}
- const v=h.startsWith('spieler-')?h:h.startsWith('taktik-')?'taktiken':SEITEN[h]?h:'start';
+ const v=h.startsWith('spieler-')||h.startsWith('uebung-')?h:h.startsWith('taktik-')?'taktiken':SEITEN[h]?h:'start';
  halt();
- $('#app').innerHTML=v.startsWith('spieler-')?profil(v.slice(8)):SEITEN[v]();
- const an=v.startsWith('spieler-')?'transfermarkt':v=='board'?'taktiken':v;
+ $('#app').innerHTML=v.startsWith('spieler-')?profil(v.slice(8)):v.startsWith('uebung-')?uebung(v.slice(7)):SEITEN[v]();
+ const an=v.startsWith('spieler-')?'transfermarkt':v.startsWith('uebung-')?'coaching':v=='board'?'taktiken':v;
  $$('.links a,.tabs a').forEach(a=>{const o=a.getAttribute('href')=='#'+an;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
  messen(); bild(); male();
  if(springen){ const z=v=='start'&&h!='start'&&document.getElementById(h); if(z) z.scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); if(ti>=0){ $('.board').scrollIntoView({behavior:'instant'}); spiele(); } }
@@ -424,12 +435,22 @@ document.addEventListener('click',e=>{
  else if(b.id=='board-leer'){S.brett=LEER();neu();eigenSpeichern();}
  else if(d.regel!==undefined){S.regel[d.regel]=!S.regel[d.regel];tausche('#regeln',regeln());$(`[data-regel="${d.regel}"]`).focus({preventScroll:true});}
  else if(d.pos){S.pos=d.pos;$$('#tm-pos button').forEach(x=>{const o=x.dataset.pos==S.pos;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#treffer').innerHTML=treffer();merken();}
+ else if(d.stufe){S.stufe=d.stufe;$$('#ueb-stufe button').forEach(x=>{const o=x.dataset.stufe==S.stufe;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#ueb-liste').innerHTML=uebListe();merken();}
  else if(b.id=='tm-leer'){Object.assign(S,{pos:'Alle',liga:'Alle',jg:'Alle',q:''});neu();}
  else if(d.ok){S.dec[d.ok]='ok';neu();} else if(d.no){S.dec[d.no]='no';neu();} else if(d.undo){delete S.dec[d.undo];neu();}
  else if(d.toast) toast(d.toast);
  else if(b.id=='abo-knopf'){S.abo=!S.abo;neu();toast(S.abo?'Profil Plus ist wieder aktiv.':'Abo gekündigt. Läuft bis Ende Monat.');}
  else if(b.id=='zurueck'){S.step--;S.errs=[];neu();}
 });
+// Nur in der Vorschau auf claude.ai: Dort öffnen sich keine PDFs, darum wird die Datei gespeichert. Auf der echten Website öffnet der Link normal.
+if(window.claude?.use){
+ const laden=window.claude.use('downloads');
+ document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[href$=".pdf"]'); if(!a) return; e.preventDefault();
+  try{ const d=await laden, r=await fetch(a.getAttribute('href')); if(!d||!r.ok) throw 0; await d.save({filename:a.getAttribute('href').split('/').pop(),data:await r.blob()}); }
+  catch(f){ if(f?.code!='declined') toast('Das PDF lässt sich in der Vorschau nicht öffnen.'); }
+ });
+}
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id.startsWith('t-')){const k=t.id.slice(2),o=S.brett;if(k=='geg'){o.geg=t.checked;brettNeu();}else if(k=='f'){o.f=t.value;brettNeu();}else{o[k]=t.type=='range'?+t.value:t.value;o.stil='';umbau();}return;}
