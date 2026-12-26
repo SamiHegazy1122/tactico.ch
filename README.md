@@ -10,7 +10,7 @@ Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transferm
 - `uebungen/` – die fertigen PDFs, eins pro Übung und `alle-uebungen.pdf`
 - `werkzeug/pdf-erstellen.js` – erstellt die PDFs neu, wenn sich eine Übung geändert hat
 - `style.css` – Farben und Gestaltung
-- `rasen.jpg`, `kreide.jpg`, `ball.webp` – Rasen, aufgemalte Buchstaben und rollender Ball (selbst erstellt)
+- `rasen.jpg`, `ball.webp` – Rasen und rollender Ball (selbst erstellt)
 - `archivo.woff2` – Schrift Archivo (Lizenz: SIL Open Font License 1.1, https://github.com/Omnibus-Type/Archivo)
 - `tactico-logo.png` – Logo
 

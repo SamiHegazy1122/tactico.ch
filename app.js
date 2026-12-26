@@ -6,15 +6,15 @@ const weich=t=>t*t*(3-2*t);
 
 /* ---------- Inhalte (hier kannst du Texte ändern) ---------- */
 
-// Jeder Buchstabe von TACTICO ist ein Menü. x/y = Platz in der Aufstellung (in % vom Feld)
+// Jeder Buchstabe von TACTICO ist ein Menü
 const MENUE=[
- {b:'T',n:'Taktiken',s:'Barça, Real, dein Board',h:'taktiken',x:9,y:50},
- {b:'A',n:'Abo',s:'Start ist gratis',h:'abo',x:29,y:23},
- {b:'C',n:'Clubs',s:'Dein Verein, geprüft',h:'clubs',x:29,y:77},
- {b:'T',n:'Transfermarkt',s:'Ohne Marktwert',h:'transfermarkt',x:50,y:50},
- {b:'I',n:'Ich',s:'Mein Konto',h:'konto',x:71,y:23},
- {b:'C',n:'Coaching',s:'Übungen fürs Training',h:'coaching',x:71,y:77},
- {b:'O',n:'Online gehen',s:'Profil erstellen',h:'registrieren',x:91,y:50}
+ {b:'T',n:'Taktiken',s:'Barça, Real, dein Board',h:'taktiken'},
+ {b:'A',n:'Abo',s:'Start ist gratis',h:'abo'},
+ {b:'C',n:'Clubs',s:'Dein Verein, geprüft',h:'clubs'},
+ {b:'T',n:'Transfermarkt',s:'Ohne Marktwert',h:'transfermarkt'},
+ {b:'I',n:'Ich',s:'Mein Konto',h:'konto'},
+ {b:'C',n:'Coaching',s:'Übungen fürs Training',h:'coaching'},
+ {b:'O',n:'Online gehen',s:'Profil erstellen',h:'registrieren'}
 ];
 
 // Spielerprofile. foto: Dateiname vom Bild (Hochformat 4:5), leer = Platzhalter. spiele: null = Daten folgen
@@ -249,16 +249,23 @@ for(const t of ['pointerup','pointercancel']) document.addEventListener(t,()=>{ 
 document.addEventListener('keydown',e=>{ const s=e.target.closest?.('.zieh'), d={ArrowUp:[0,-2],ArrowDown:[0,2],ArrowLeft:[-2,0],ArrowRight:[2,0]}[e.key]; if(!s||!d) return; e.preventDefault(); halt(); const i=+s.dataset.sp.slice(1), [x,y]=P(B.w[i]); zieh(i,...ZP(x+d[0],y+d[1])); eigenSpeichern(); });
 
 /* ---------- Startseite ---------- */
+// Die Kacheln hinter dem Rasen: h = Seite, f = Farbe, z = Zeichnung
+const KACHELN=[
+ {h:'taktiken',f:'k-navy',z:'<path class="lauf weg" pathLength="1" d="M16 62C38 62 40 30 66 34S104 58 132 18"/><path class="lauf spitze" d="M121 18h12v12"/><circle cx="16" cy="62" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="96" cy="68" r="7"/><circle cx="40" cy="12" r="7"/><circle class="gegner" cx="98" cy="26" r="7"/><circle class="gegner" cx="58" cy="66" r="7"/>'},
+ {h:'transfermarkt',f:'k-gelb',z:'<rect x="12" y="6" width="40" height="52" rx="4"/><circle cx="32" cy="25" r="8"/><path d="M18 50c1-10 7-13 14-13s13 3 14 13"/>'},
+ {h:'coaching',f:'k-weiss',z:'<path d="M6 54h52M14 54 28 12h8l14 42M23 28h18M18 42h28"/>'},
+ {h:'clubs',f:'k-weiss',z:'<path d="M32 6c8 5 15 6 22 6v18c0 14-9 23-22 28C19 53 10 44 10 30V12c7 0 14-1 22-6Z"/><path d="m22 31 7 7 13-15"/>'},
+ {h:'konto',f:'k-gruen',z:'<circle cx="32" cy="20" r="12"/><path d="M8 58c1-16 11-22 24-22s23 6 24 22"/>'},
+ {h:'abo',f:'k-gruen',z:'<path d="M6 16h52v11a5 5 0 0 0 0 10v11H6V37a5 5 0 0 0 0-10Z"/><path d="M40 18v28" stroke-dasharray="4 5"/>'},
+ {h:'registrieren',f:'k-rot',z:'<path d="M10 54 54 10M24 10h30v30"/>'}
+];
+const rasen=()=>'<div class="feld" aria-hidden="true"><svg></svg><div class="wort"><span>TACTIC<i></i></span></div></div>';
 function start(){
  return `<section class="szene" id="szene">
  ${ruhig?ansage():''}
  <div class="buehne" id="buehne">
-  <div class="feld" id="feld"><div class="gras"></div><svg id="striche" aria-hidden="true"></svg>
-   <div class="wort" id="wort" aria-hidden="true">${MENUE.map(m=>`<span>${m.b}</span>`).join('')}</div>
-   <nav aria-label="Menü als Aufstellung">${MENUE.map(m=>`<a class="platz ${m.b=='O'?'o':''}" href="#${m.h}"><i></i><span>${m.n}<small>${m.s}</small></span></a>`).join('')}</nav>
-  </div>
-  <div class="licht" id="licht"></div><div class="wurf" id="wurf"></div><div class="ball" id="ball"></div>
-  ${ruhig?'':ansage()}
+  <nav class="kacheln" id="kacheln" aria-label="Menü">${KACHELN.map(k=>{const m=MENUE.find(x=>x.h==k.h); return `<a class="kachel ${k.f}" href="#${k.h}"><svg viewBox="${k.h=='taktiken'?'0 0 150 80':'0 0 64 64'}" aria-hidden="true">${k.z}</svg><b>${m.n}</b><small>${m.s}</small></a>`;}).join('')}</nav>
+  ${ruhig?'':`<div class="haelfte oben" id="oben">${rasen()}</div><div class="haelfte unten" id="unten">${rasen()}${ansage()}</div><div class="ball" id="ball"></div>`}
  </div></section>
 
  <section class="teil"><div class="w"><div class="kopf"><h2>Die berühmtesten Taktiken</h2><p>Von Cruyffs Holland bis zu Barça heute. Wähle eine aus und schau zu, wie sie funktioniert.</p></div>${taktTeil(false)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Und wie würdest du spielen?</h3><p>Stell deine eigene Elf auf, ändere Rollen und Spielstil.</p></div><a class="btn navy" href="#board">Dein Board öffnen</a></div></div></section>
@@ -278,60 +285,49 @@ function start(){
 
  <section class="torteil"><div class="w">${tor()}</div><div class="torlinie"></div><div style="height:clamp(50px,7vw,90px)"></div></section>`;
 }
-const ansage=()=>`<div class="ansage" id="ansage"><div class="w"><h1>Fussball verstehen.<br>Gesehen werden.</h1><p>Taktik einfach erklärt und dein eigenes Spielerprofil im Schweizer Amateurfussball.</p><div class="reihe"><a class="btn gelb" href="#registrieren">Profil erstellen</a><a class="btn linie" href="#taktiken">Taktiken ansehen</a></div>${ruhig?'':'<p class="wisch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5"/></svg>Scroll runter, TACTICO wird zum Menü</p>'}</div></div>`;
+const ansage=()=>`<div class="ansage" id="ansage"><div class="w"><h1>Fussball verstehen.<br>Gesehen werden.</h1><p>Taktik einfach erklärt und dein eigenes Spielerprofil im Schweizer Amateurfussball.</p><div class="reihe"><a class="btn gelb" href="#registrieren">Profil erstellen</a><a class="btn linie" href="#taktiken">Taktiken ansehen</a></div>${ruhig?'':'<button class="wisch" id="oeffnen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5"/></svg>Scroll runter, der Platz geht auf</button>'}</div></div>`;
 const regeln=()=>`<div class="schiri" id="regeln">${REGELN.map((r,i)=>S.regel[i]?`<button class="auf" data-regel="${i}"><span>${r.a}</span><small>Nochmal die Frage</small></button>`:`<button data-regel="${i}"><span>${r.q}</span><small>Antwort zeigen</small></button>`).join('')}</div>`;
 const tickets=()=>`<div class="tickets">${ABOS.map(a=>`<div class="ticket ${a.top?'top':''}"><div><h3>${a.n}</h3><p class="zahl" style="margin-top:12px">${a.p} <small>${a.e}</small></p></div><ul>${a.l.map(x=>`<li>${x}</li>`).join('')}</ul><div class="abriss"><a class="btn navy" href="${a.h}" ${a.plan?`data-plan="${a.plan}"`:''}>${a.k}</a></div></div>`).join('')}</div>`;
 const tor=()=>`<div class="tor" id="tor"><h2>Die ersten 100 Profile sind gratis</h2><p>Zeig dich im Transfermarkt oder bring deinen Verein auf Tactico.</p><div class="reihe" style="justify-content:center;margin-top:24px"><a class="btn gelb" href="#registrieren">Profil erstellen</a><a class="btn linie" href="#verein-verifizieren">Verein verifizieren</a></div><div class="ball" id="torball"></div></div>`;
 
-/* Scroll-Szene: p läuft von 0 (Spielfeldrand) bis 1 (Aufstellung) */
+/* Scroll-Szene: p läuft von 0 (Rasen zu) bis 1 (Rasen offen, Menü sichtbar) */
 let mass=null;
 function messen(){
- const b=$('#buehne'); mass=null; if(!b) return;
- const W=b.clientWidth,H=b.clientHeight,hoch=W<H*1.05, wort=$('#wort'), sp=[...wort.children];
- wort.style.fontSize='100px'; const fs=100*(W*(hoch?.95:.9))/wort.offsetWidth; wort.style.fontSize=fs+'px';
- const ox=(W-wort.offsetWidth)/2, oy=H*(hoch?.19:.24)-wort.offsetHeight/2;
- wort.style.transform=`translate(${ox}px,${oy}px)`;
- const eng=hoch&&H<600, d=eng?50:klemm(Math.min(W,H)*(hoch?.17:.15),58,112);
- b.style.setProperty('--d',d+'px');
- // Hochformat: gleiche Aufstellung, um 90 Grad gedreht
- const plaetze=MENUE.map(m=>hoch?[W*(m.y==50?.5:m.y<50?.27:.73),H*(.075+(m.x-9)/82*.76)]:[W*m.x/100,H*(.47+(m.y-50)/100*.98)]);
- mass={W,H,hoch,eng,unten:$('#ansage').offsetTop,d,fs,plaetze,ky:hoch?2.9:1.6,sp:sp.map(e=>({e,x:ox+e.offsetLeft+e.offsetWidth/2,y:oy+e.offsetTop+e.offsetHeight/2}))};
- const r=Math.min(W,H)*.16,m=14, A=hoch?H:W, B=hoch?W:H, q=(x,y)=>hoch?`${y} ${x}`:`${x} ${y}`;
- const box=(t,h)=>{const o=(B-h)/2;return `M${q(m,o)}L${q(m+t,o)}L${q(m+t,o+h)}L${q(m,o+h)}M${q(A-m,o)}L${q(A-m-t,o)}L${q(A-m-t,o+h)}L${q(A-m,o+h)}`};
- const paesse=[[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6]].map(([a,z])=>`<path class="pass" pathLength="1" d="M${plaetze[a]}L${plaetze[z]}"/>`).join('');
- $('#striche').innerHTML=`<path class="linien" d="M${m} ${m}H${W-m}V${H-m}H${m}Z M${q(A/2,m)}L${q(A/2,B-m)} ${box(A*.15,B*.62)} ${box(A*.055,B*.32)}"/><circle class="linien" cx="${W/2}" cy="${H/2}" r="${r}"/>${paesse}`;
- $$('.platz').forEach((e,i)=>e.style.transform=`translate(${plaetze[i][0]}px,${plaetze[i][1]}px)`);
+ const b=$('#buehne'); mass=null; if(!b||ruhig) return;
+ const W=b.clientWidth,H=b.clientHeight,schmal=W<H*1.05, frei=$('#ansage').offsetHeight;
+ const naht=Math.round(schmal?Math.max(H*.2,(H-frei)*.52):(H-frei)*.56); // hier geht der Rasen auf
+ b.style.setProperty('--naht',naht+'px'); b.style.setProperty('--h',H+'px');
+ const r=schmal?Math.min(W*.34,naht*.72):naht*.7, m=14, bw=schmal?W*.56:W*.34, bh=(naht-r-m)*.66;
+ const linien=`<path d="M${m} ${H+9}V${m}H${W-m}V${H+9}M${W/2-bw/2} ${m}V${m+bh}H${W/2+bw/2}V${m}M${m} ${naht}H${W/2-r}M${W/2+r} ${naht}H${W-m}"/><circle cx="${W/2}" cy="${naht}" r="${r}"/>`;
+ $$('.feld>svg').forEach(e=>e.innerHTML=linien);
+ const woerter=$$('.wort'); let fs=100;
+ woerter.forEach(e=>{ e.style.fontSize='100px'; fs=Math.min(100*W*(schmal?.88:.8)/e.firstChild.offsetWidth,naht*1.15); e.style.fontSize=fs+'px'; });
+ const o=woerter[0].querySelector('i').getBoundingClientRect(), bx=b.getBoundingClientRect();
+ mass={W,H,naht,gr:o.width,x:o.left-bx.left+o.width/2};
 }
 const rolle=(el,weg,gr)=>{ // Ballbild passend zum zurückgelegten Weg (12 Bilder = 72 Grad)
  const g=weg/(Math.PI*gr)*360, i=((Math.floor(g/6)%12)+12)%12; el.style.backgroundPosition=`${i/11*100}% 0`; };
 function bild(){
  const sz=$('#szene');
  if(sz&&mass){
-  const {W,H,hoch,eng,unten,d,fs,plaetze,ky}=mass, weg=sz.offsetHeight-$('#buehne').offsetHeight;
-  const p=ruhig?1:klemm((scrollY-sz.offsetTop+$('header').offsetHeight)/(weg*.88));
-  const k=weich(klemm(p/.62));
-  $('#feld').style.transform=p>=.62?'none':`translateY(${(1-k)*H*(hoch?.02:.05)}px) rotateX(${(1-k)*(hoch?34:50)}deg)`;
-  mass.sp.forEach((s,i)=>{
-   const t=weich(klemm((p-.2-i*.035)/.42)), z=1+(d*.62/(fs*.72)-1)*t, bogen=Math.sin(t*Math.PI)*H*.05;
-   s.e.style.transform=`translate(${(plaetze[i][0]-s.x)*t}px,${(plaetze[i][1]-s.y)*t-bogen}px) scale(${z},${z*(1+(ky-1)*(1-t))})`;
-  });
-  $$('.platz').forEach((e,i)=>{const t=klemm((p-.52-i*.035)/.12); e.style.visibility=t>.02?'visible':'hidden'; e.style.opacity=t; e.firstChild.style.transform=`scale(${.4+.6*weich(t)})`;});
-  $$('.pass').forEach((e,i)=>e.style.strokeDashoffset=1-klemm((p-.76-i*.02)/.1));
-  if(!ruhig){
-   const a=$('#ansage'), o=1-klemm(p/.2); a.style.opacity=o; a.style.visibility=o?'visible':'hidden'; a.style.transform=`translateY(${-p*160}px)`;
-   $('#licht').style.opacity=1-k;
-   // Ball rollt vom Vordergrund neben den Stürmer
-   const t=weich(klemm((p-.05)/.72)), g0=eng?64:hoch?92:150, g1=d*.42, gr=g0+(g1-g0)*t;
-   const x0=W*(hoch?.82:.8),y0=hoch?unten-g0*.62:H*.75,zx=plaetze[6][0]-(hoch?d*.95:d*.1),zy=plaetze[6][1]-(hoch?d*.05:d*.86);
-   const x=x0+(zx-x0)*t,y=y0+(zy-y0)*t;
-   const ball=$('#ball'); ball.style.transform=`translate(${x-65}px,${y-65}px) scale(${gr/130})`; rolle(ball,(x-x0+(y0-y))*1.3,gr);
-   $('#wurf').style.transform=`translate(${x-65+gr*.14}px,${y-22+gr*.42}px) scale(${gr/130*1.15})`;
-  }
+  const {W,H,naht,gr,x}=mass, weg=sz.offsetHeight-$('#buehne').offsetHeight;
+  const p=klemm((scrollY-sz.offsetTop+$('header').offsetHeight)/(weg*.88));
+  const t=weich(klemm((p-.03)/.8)), auf=(H-naht+gr)*t;
+  $('#oben').style.transform=`translateY(${-(naht+30)*t}px)`;
+  $('#unten').style.transform=`translateY(${auf}px)`;
+  $('#buehne').style.setProperty('--spalt',klemm(p/.05));
+  // Der Ball ist das O. Er liegt auf der Kante und rollt mit ihr nach unten weg
+  const bx=x+(gr*.7-x)*t, by=naht+auf-gr/2*klemm(t/.08), ball=$('#ball');
+  ball.style.transform=`translate(${bx-65}px,${by-65}px) scale(${gr/130})`; rolle(ball,bx-x,gr);
+  $('#kacheln').style.visibility=t>.01?'visible':'hidden';
+  $$('.kachel').forEach((e,i)=>{ const k=weich(klemm((p-.12-i*.035)/.5)); e.style.transform=`translateY(${(1-k)*46}px) scale(${.86+.14*k})`; });
+  $('.weg').style.strokeDashoffset=1-klemm((p-.45)/.4); $('.spitze').style.opacity=klemm((p-.8)/.05);
  }
  const tb=$('#torball');
  if(tb){ const r=$('#tor').getBoundingClientRect(), g=tb.offsetWidth, t=ruhig?1:klemm((innerHeight*1.02-r.bottom)/(innerHeight*.42)+.25);
   const x=-g-60+(r.width*.5+g*.5+60)*weich(klemm(t)); tb.style.transform=`translateX(${x}px)`; rolle(tb,x,g); }
 }
+document.addEventListener('click',e=>{ if(e.target.closest('#oeffnen')){ const sz=$('#szene'); scrollTo({top:sz.offsetTop-$('header').offsetHeight+(sz.offsetHeight-$('#buehne').offsetHeight)*.9,behavior:'smooth'}); } });
 let dran=0; const anstoss=()=>{ if(!dran) dran=requestAnimationFrame(()=>{dran=0;bild();}); };
 
 /* ---------- Unterseiten ---------- */
