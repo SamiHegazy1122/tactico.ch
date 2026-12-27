@@ -6,15 +6,20 @@ const weich=t=>t*t*(3-2*t);
 
 /* ---------- Inhalte (hier kannst du Texte ändern) ---------- */
 
-// Jeder Buchstabe von TACTICO ist ein Menü
-const MENUE=[
- {b:'T',n:'Taktiken',s:'Barça, Real, dein Board',h:'taktiken'},
- {b:'A',n:'Abo',s:'Start ist gratis',h:'abo'},
- {b:'C',n:'Clubs',s:'Dein Verein, geprüft',h:'clubs'},
- {b:'T',n:'Transfermarkt',s:'Ohne Marktwert',h:'transfermarkt'},
- {b:'I',n:'Ich',s:'Mein Konto',h:'konto'},
- {b:'C',n:'Coaching',s:'Übungen fürs Training',h:'coaching'},
- {b:'O',n:'Online gehen',s:'Profil erstellen',h:'registrieren'}
+// So ist die Website aufgeteilt: vier Abteilungen und "Für dich". Startseite, Menü und die Leiste oben auf jeder Seite kommen von hier.
+// h = Seite, n = Name, s = Beschrieb, f = Farbe der Kachel, u = Unterpunkte [Seite, Name], z = Zeichnung
+const BEREICHE=[
+ {h:'taktiken',n:'Taktiken',s:'Berühmte Taktiken und dein Board',f:'k-navy',u:[['taktiken','Berühmte Taktiken'],['board','Dein Board'],['regeln','Regelfragen']],z:'<path class="lauf weg" pathLength="1" d="M16 62C38 62 40 30 66 34S104 58 132 18"/><path class="lauf spitze" d="M121 18h12v12"/><circle cx="16" cy="62" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="96" cy="68" r="7"/><circle cx="40" cy="12" r="7"/><circle class="gegner" cx="98" cy="26" r="7"/><circle class="gegner" cx="58" cy="66" r="7"/>'},
+ {h:'transfermarkt',n:'Transfermarkt',s:'Amateurspieler suchen',f:'k-gelb',u:[['transfermarkt','Spieler suchen']],z:'<rect x="12" y="6" width="40" height="52" rx="4"/><circle cx="32" cy="25" r="8"/><path d="M18 50c1-10 7-13 14-13s13 3 14 13"/>'},
+ {h:'coaching',n:'Coaching',s:'Übungen fürs Training, als PDF',f:'k-weiss',u:[['coaching','Alle'],['coaching-kinder','Kinder'],['coaching-junioren','Junioren'],['coaching-aktive','Aktive']],z:'<path d="M6 54h52M14 54 28 12h8l14 42M23 28h18M18 42h28"/>'},
+ {h:'clubs',n:'Clubs',s:'Geprüfte Schweizer Vereine',f:'k-weiss',u:[['clubs','Alle Clubs'],['verein-verifizieren','Verein anmelden'],['pruefung','So prüfen wir']],z:'<path d="M32 6c8 5 15 6 22 6v18c0 14-9 23-22 28C19 53 10 44 10 30V12c7 0 14-1 22-6Z"/><path d="m22 31 7 7 13-15"/>'},
+ {h:'konto',n:'Für dich',u:[['konto','Mein Konto'],['registrieren','Profil erstellen'],['abo','Abo']]}
+];
+// Die drei kleinen Kacheln unter den Abteilungen
+const FUERDICH=[
+ {h:'konto',n:'Ich',s:'Mein Konto',z:'<circle cx="32" cy="20" r="12"/><path d="M8 58c1-16 11-22 24-22s23 6 24 22"/>'},
+ {h:'abo',n:'Abo',s:'Start ist gratis',z:'<path d="M6 16h52v11a5 5 0 0 0 0 10v11H6V37a5 5 0 0 0 0-10Z"/><path d="M40 18v28" stroke-dasharray="4 5"/>'},
+ {h:'registrieren',n:'Online gehen',s:'Profil erstellen',z:'<path d="M10 54 54 10M24 10h30v30"/>'}
 ];
 
 // Spielerprofile. foto: Dateiname vom Bild (Hochformat 4:5), leer = Platzhalter. spiele: null = Daten folgen
@@ -182,9 +187,9 @@ function spiele(){
  const weiter=n=>schrittZu(n,()=>{ if(n<tk().z.length-1) B.wart=setTimeout(()=>B.spielt&&weiter(n+1),ruhig?3000:1700); else halt(); });
  weiter(0);
 }
-function taktTeil(mitFilter){
- const f=mitFilter?S.filter:'Alle', t=tk(); zeigeKern();
- return `<div id="takt" class="auf-rasen">${mitFilter?`<div class="reihe" role="group" aria-label="Taktiken filtern" style="margin-bottom:22px">${['Alle','Modern','Klassiker'].map(k=>`<button class="chip ${f==k?'on':''}" data-filter="${k}" aria-pressed="${f==k}">${k}</button>`).join('')}</div>`:''}
+function taktTeil(){
+ const f=S.filter, t=tk(); zeigeKern();
+ return `<div id="takt" class="auf-rasen"><div class="reihe" role="group" aria-label="Taktiken filtern" style="margin-bottom:22px">${['Alle','Modern','Klassiker'].map(k=>`<button class="chip ${f==k?'on':''}" data-filter="${k}" aria-pressed="${f==k}">${k}</button>`).join('')}</div>
  <div class="takt"><div class="liste">${TAKTIKEN.map((x,i)=>f=='Alle'||x.k==f?`<button data-takt="${i}" class="${S.takt==i?'on':''}" aria-pressed="${S.takt==i}"><b>${x.t}</b><small>${x.c} ${x.j}</small></button>`:'').join('')}</div>
  <div class="board"><h3 class="titel">${t.t} <small>${t.c} ${t.j}</small></h3><p class="kern">${t.a}</p><div id="brett">${feld(t.t,t.e,t.farbe,t.gegner)}</div>
   <p id="satz" aria-live="polite">${t.z[t.s].t}</p>
@@ -249,46 +254,22 @@ for(const t of ['pointerup','pointercancel']) document.addEventListener(t,()=>{ 
 document.addEventListener('keydown',e=>{ const s=e.target.closest?.('.zieh'), d={ArrowUp:[0,-2],ArrowDown:[0,2],ArrowLeft:[-2,0],ArrowRight:[2,0]}[e.key]; if(!s||!d) return; e.preventDefault(); halt(); const i=+s.dataset.sp.slice(1), [x,y]=P(B.w[i]); zieh(i,...ZP(x+d[0],y+d[1])); eigenSpeichern(); });
 
 /* ---------- Startseite ---------- */
-// Die Kacheln hinter dem Rasen: h = Seite, f = Farbe, z = Zeichnung
-const KACHELN=[
- {h:'taktiken',f:'k-navy',z:'<path class="lauf weg" pathLength="1" d="M16 62C38 62 40 30 66 34S104 58 132 18"/><path class="lauf spitze" d="M121 18h12v12"/><circle cx="16" cy="62" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="96" cy="68" r="7"/><circle cx="40" cy="12" r="7"/><circle class="gegner" cx="98" cy="26" r="7"/><circle class="gegner" cx="58" cy="66" r="7"/>'},
- {h:'transfermarkt',f:'k-gelb',z:'<rect x="12" y="6" width="40" height="52" rx="4"/><circle cx="32" cy="25" r="8"/><path d="M18 50c1-10 7-13 14-13s13 3 14 13"/>'},
- {h:'coaching',f:'k-weiss',z:'<path d="M6 54h52M14 54 28 12h8l14 42M23 28h18M18 42h28"/>'},
- {h:'clubs',f:'k-weiss',z:'<path d="M32 6c8 5 15 6 22 6v18c0 14-9 23-22 28C19 53 10 44 10 30V12c7 0 14-1 22-6Z"/><path d="m22 31 7 7 13-15"/>'},
- {h:'konto',f:'k-gruen',z:'<circle cx="32" cy="20" r="12"/><path d="M8 58c1-16 11-22 24-22s23 6 24 22"/>'},
- {h:'abo',f:'k-gruen',z:'<path d="M6 16h52v11a5 5 0 0 0 0 10v11H6V37a5 5 0 0 0 0-10Z"/><path d="M40 18v28" stroke-dasharray="4 5"/>'},
- {h:'registrieren',f:'k-rot',z:'<path d="M10 54 54 10M24 10h30v30"/>'}
-];
 const rasen=()=>'<div class="feld" aria-hidden="true"><svg></svg><div class="wort"><span>TACTIC<i></i></span></div></div>';
 function start(){
  return `<section class="szene" id="szene">
  ${ruhig?ansage():''}
  <div class="buehne" id="buehne">
-  <nav class="kacheln" id="kacheln" aria-label="Menü">${KACHELN.map(k=>{const m=MENUE.find(x=>x.h==k.h); return `<a class="kachel ${k.f}" href="#${k.h}"><svg viewBox="${k.h=='taktiken'?'0 0 150 80':'0 0 64 64'}" aria-hidden="true">${k.z}</svg><b>${m.n}</b><small>${m.s}</small></a>`;}).join('')}</nav>
+  <nav class="menue" id="menue" aria-label="Menü"><h2>Wohin willst du?</h2>
+   <div class="kacheln">${BEREICHE.filter(b=>b.z).map(b=>`<a class="kachel ${b.f}" href="#${b.h}"><svg viewBox="${b.h=='taktiken'?'0 0 150 80':'0 0 64 64'}" aria-hidden="true">${b.z}</svg><b>${b.n}</b><small>${b.s}</small></a>`).join('')}</div>
+   <h3>Für dich</h3>
+   <div class="kacheln drei">${FUERDICH.map(b=>`<a class="kachel ${b.h=='registrieren'?'k-rot':'k-gruen'}" href="#${b.h}"><svg viewBox="0 0 64 64" aria-hidden="true">${b.z}</svg><b>${b.n}</b><small>${b.s}</small></a>`).join('')}</div>
+  </nav>
   ${ruhig?'':`<div class="haelfte oben" id="oben">${rasen()}</div><div class="haelfte unten" id="unten">${rasen()}${ansage()}</div><div class="ball" id="ball"></div>`}
- </div></section>
-
- <section class="teil"><div class="w"><div class="kopf"><h2>Die berühmtesten Taktiken</h2><p>Von Cruyffs Holland bis zu Barça heute. Wähle eine aus und schau zu, wie sie funktioniert.</p></div>${taktTeil(false)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Und wie würdest du spielen?</h3><p>Stell deine eigene Elf auf, ändere Rollen und Spielstil.</p></div><a class="btn navy" href="#board">Dein Board öffnen</a></div></div></section>
-
- <section class="teil weiss"><div class="w zwei">
-  <div><h2>Ist dein Verein dabei?</h2><p>Echte Schweizer Vereine können sich hier verifizieren. Jeder Verein kommt nur einmal vor und wird von Hand geprüft.</p>
-   <div class="zeilen">${gepruefte().slice(0,3).map(v=>`<a class="zeile" href="#club-${v.id}"><h3>${esc(v.n)}</h3><span>${haken}</span></a>`).join('')}</div><div class="reihe"><a class="btn navy" href="#verein-verifizieren">Verein verifizieren</a><a class="btn linie" href="#clubs">Alle Clubs</a></div><span class="klein">Beispielvereine</span></div>
-  <div><h2>Dein nächstes Training</h2><p>Fertige Übungen von den G-Junioren bis zu den Aktiven, gratis als PDF.</p>
-   <div class="zeilen">${UEBUNGEN.slice(0,5).map(e=>`<div class="zeile"><h3><a href="#uebung-${e.id}">${e.t}</a></h3><span>${e.m}</span></div>`).join('')}</div><a class="btn navy" href="#coaching">Alle Übungen</a></div>
- </div></section>
-
- <section class="teil"><div class="w"><div class="kopf"><h2>Weisst du es besser als der Schiri?</h2><p>Hinter Tactico steht ein aktiver Schiedsrichter aus dem Aargau. Tippe auf eine Karte für die Antwort.</p></div>${regeln()}</div></section>
-
- <section class="teil" style="padding-top:0"><div class="w"><div class="kopf"><h2>Der Transfermarkt für Amateure</h2><p>Hier zählt, was du auf dem Platz zeigst. Darum gibt es bei uns keinen Marktwert.</p></div>
-  <div class="streifen" tabindex="0" aria-label="Beispielprofile">${sichtbar().slice(0,4).map(karte).join('')}</div>
-  <div class="reihe" style="margin-top:22px"><a class="btn gelb" href="#transfermarkt">Alle Spieler ansehen</a><span class="klein">Beispielprofile</span></div></div></section>
-
- <section class="torteil"><div class="w">${tor()}</div><div class="torlinie"></div><div style="height:clamp(50px,7vw,90px)"></div></section>`;
+ </div></section>`;
 }
-const ansage=()=>`<div class="ansage" id="ansage"><div class="w"><h1>Fussball verstehen.<br>Gesehen werden.</h1><p>Taktik einfach erklärt und dein eigenes Spielerprofil im Schweizer Amateurfussball.</p><div class="reihe"><a class="btn gelb" href="#registrieren">Profil erstellen</a><a class="btn linie" href="#taktiken">Taktiken ansehen</a></div>${ruhig?'':'<button class="wisch" id="oeffnen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5"/></svg>Scroll runter, der Platz geht auf</button>'}</div></div>`;
-const regeln=()=>`<div class="schiri" id="regeln">${REGELN.map((r,i)=>S.regel[i]?`<button class="auf" data-regel="${i}"><span>${r.a}</span><small>Nochmal die Frage</small></button>`:`<button data-regel="${i}"><span>${r.q}</span><small>Antwort zeigen</small></button>`).join('')}</div>`;
+const ansage=()=>`<div class="ansage" id="ansage"><div class="w"><h1>Fussball verstehen.<br>Gesehen werden.</h1><p>Taktiken, Übungen, Clubs und Spielerprofile für den Schweizer Amateurfussball.</p>${ruhig?'':'<div class="reihe"><button class="btn gelb" id="oeffnen">Menü öffnen</button><span class="wisch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5"/></svg>oder runterscrollen</span></div>'}</div></div>`;
+const regelKarten=()=>`<div class="schiri" id="regeln">${REGELN.map((r,i)=>S.regel[i]?`<button class="auf" data-regel="${i}"><span>${r.a}</span><small>Nochmal die Frage</small></button>`:`<button data-regel="${i}"><span>${r.q}</span><small>Antwort zeigen</small></button>`).join('')}</div>`;
 const tickets=()=>`<div class="tickets">${ABOS.map(a=>`<div class="ticket ${a.top?'top':''}"><div><h3>${a.n}</h3><p class="zahl" style="margin-top:12px">${a.p} <small>${a.e}</small></p></div><ul>${a.l.map(x=>`<li>${x}</li>`).join('')}</ul><div class="abriss"><a class="btn navy" href="${a.h}" ${a.plan?`data-plan="${a.plan}"`:''}>${a.k}</a></div></div>`).join('')}</div>`;
-const tor=()=>`<div class="tor" id="tor"><h2>Die ersten 100 Profile sind gratis</h2><p>Zeig dich im Transfermarkt oder bring deinen Verein auf Tactico.</p><div class="reihe" style="justify-content:center;margin-top:24px"><a class="btn gelb" href="#registrieren">Profil erstellen</a><a class="btn linie" href="#verein-verifizieren">Verein verifizieren</a></div><div class="ball" id="torball"></div></div>`;
 
 /* Scroll-Szene: p läuft von 0 (Rasen zu) bis 1 (Rasen offen, Menü sichtbar) */
 let mass=null;
@@ -319,20 +300,27 @@ function bild(){
   // Der Ball ist das O. Er liegt auf der Kante und rollt mit ihr nach unten weg
   const bx=x+(gr*.7-x)*t, by=naht+auf-gr/2*klemm(t/.08), ball=$('#ball');
   ball.style.transform=`translate(${bx-65}px,${by-65}px) scale(${gr/130})`; rolle(ball,bx-x,gr);
-  $('#kacheln').style.visibility=t>.01?'visible':'hidden';
+  $('#menue').style.visibility=t>.01?'visible':'hidden';
   $$('.kachel').forEach((e,i)=>{ const k=weich(klemm((p-.12-i*.035)/.5)); e.style.transform=`translateY(${(1-k)*46}px) scale(${.86+.14*k})`; });
   $('.weg').style.strokeDashoffset=1-klemm((p-.45)/.4); $('.spitze').style.opacity=klemm((p-.8)/.05);
  }
- const tb=$('#torball');
- if(tb){ const r=$('#tor').getBoundingClientRect(), g=tb.offsetWidth, t=ruhig?1:klemm((innerHeight*1.02-r.bottom)/(innerHeight*.42)+.25);
-  const x=-g-60+(r.width*.5+g*.5+60)*weich(klemm(t)); tb.style.transform=`translateX(${x}px)`; rolle(tb,x,g); }
 }
-document.addEventListener('click',e=>{ if(e.target.closest('#oeffnen')){ const sz=$('#szene'); scrollTo({top:sz.offsetTop-$('header').offsetHeight+(sz.offsetHeight-$('#buehne').offsetHeight)*.9,behavior:'smooth'}); } });
+// Startseite ist entweder zu oder offen: Wer nur ein Stück wischt, landet trotzdem am Ziel
+const fahre=auf=>{ const sz=$('#szene'); scrollTo({top:auf?sz.offsetTop-$('header').offsetHeight+(sz.offsetHeight-$('#buehne').offsetHeight)*.9:0,behavior:'smooth'}); };
+let vorher=0,richtung=1,finger=false,ruhe=0;
+const fertig=()=>{ clearTimeout(ruhe); ruhe=setTimeout(()=>{ const sz=$('#szene'); if(!sz||!mass||finger) return; const p=scrollY/(sz.offsetHeight-$('#buehne').offsetHeight); if(p>.01&&p<.86) fahre(richtung>0); },140); };
+addEventListener('scroll',()=>{ if(scrollY!=vorher){richtung=scrollY-vorher;vorher=scrollY;} if($('#szene')) fertig(); },{passive:true});
+addEventListener('touchstart',()=>finger=true,{passive:true});
+for(const t of ['touchend','touchcancel']) addEventListener(t,e=>{ finger=e.touches.length>0; if($('#szene')) fertig(); },{passive:true});
+document.addEventListener('click',e=>{ if(e.target.closest('#oeffnen')) fahre(true); });
 let dran=0; const anstoss=()=>{ if(!dran) dran=requestAnimationFrame(()=>{dran=0;bild();}); };
 
 /* ---------- Unterseiten ---------- */
+const bereichVon=v=>BEREICHE.find(b=>b.u.some(x=>x[0]==v))||BEREICHE.find(b=>b.h=={spieler:'transfermarkt',uebung:'coaching',club:'clubs'}[v.split('-')[0]]);
+const leiste=v=>{ const b=bereichVon(v); return b&&b.u.length>1?`<nav class="leiste" aria-label="${b.n}"><div class="w">${b.u.map(([h,n])=>`<a href="#${h}" ${h==v?'class="on" aria-current="page"':''}>${n}</a>`).join('')}</div></nav>`:''; };
 const seite=(t,v,inhalt)=>`<section class="seite"><div class="w"><h1>${t}</h1>${v?`<p class="vor">${v}</p>`:''}${inhalt}</div></section>`;
-const taktiken=()=>seite('Taktiken','Zehn Ideen von Barça, Real, Milan und anderen grossen Teams, alle an einem Board. Oder bau deine eigene.',`${taktTeil(true)}<div class="karte reihe zwischen" style="margin-top:36px"><div><h3>Dein Board</h3><p>Formation, Spielstil und Rollen ändern, Spieler frei verschieben.</p></div><a class="btn navy" href="#board">Selbst aufstellen</a></div>`);
+const taktiken=()=>seite('Taktiken','Zehn Ideen von Barça, Real, Milan und anderen grossen Teams, alle an einem Board.',taktTeil());
+const regeln=()=>seite('Regelfragen','Weisst du es besser als der Schiri? Hinter Tactico steht ein aktiver Schiedsrichter aus dem Aargau. Tippe auf eine Karte für die Antwort.',regelKarten());
 const abo=()=>seite('Abonnement','Taktiken und Übungen sind für alle gratis. Du zahlst nur für dein Spielerprofil, und erst wenn es geprüft ist.',`${tickets()}<p class="klein" style="margin-top:22px">Vereine zahlen nichts. Die Preise sind ein Vorschlag und noch nicht fix.</p>`);
 const haken='<span class="haken"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2C8526"/><path d="M5.5 10.4l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2.4"/></svg>Verifiziert</span>';
 const status=id=>S.vdec[id]; // 'ok', 'no' oder leer = wird geprüft
@@ -414,7 +402,8 @@ const pruefung=()=>seite('So prüfen wir','Auf Tactico erscheint nichts automati
  <div class="reihe" style="margin-top:26px"><a class="btn gelb" href="#registrieren">Profil erstellen</a><a class="btn linie" href="#verein-verifizieren">Verein verifizieren</a></div>`);
 const uebKarte=u=>`<a class="spieler" href="#uebung-${u.id}">${skizze(u.bilder[0])}<div class="info"><h3>${u.t}</h3><p>${u.x}</p>${liste([['Stufe',u.a],['Dauer',u.m],['Spieler',u.s]])}</div></a>`;
 const uebListe=()=>`<div class="kabine breit">${UEBUNGEN.filter(u=>S.stufe=='Alle'||u.gr.includes(S.stufe)).map(uebKarte).join('')}</div>`;
-const coaching=()=>seite('Coaching','Fertige Übungen mit Zeichnung, Ablauf und Tipps. Jede gibt es auch als PDF zum Ausdrucken.',`<div class="reihe zwischen" style="margin-bottom:24px"><div class="reihe" id="ueb-stufe">${[['Alle','Alle'],['Kinder','Kinder (G bis E)'],['Junioren','Junioren (D bis A)'],['Aktive','Aktive']].map(([k,n])=>`<button class="chip ${S.stufe==k?'on':''}" data-stufe="${k}" aria-pressed="${S.stufe==k}">${n}</button>`).join('')}</div><a class="btn gelb" href="uebungen/alle-uebungen.pdf" target="_blank" rel="noopener">Alle Übungen als PDF</a></div><div id="ueb-liste">${uebListe()}</div>`);
+const STUFEN={Alle:['Coaching','Fertige Übungen mit Zeichnung, Ablauf und Tipps. Jede gibt es auch als PDF zum Ausdrucken.'],Kinder:['Kinder','Übungen für die G- bis E-Junioren.'],Junioren:['Junioren','Übungen für die D- bis A-Junioren.'],Aktive:['Aktive','Übungen für Aktive und Senioren.']};
+const coaching=()=>seite(...STUFEN[S.stufe],`<div class="reihe" style="margin-bottom:24px"><a class="btn gelb" href="uebungen/alle-uebungen.pdf" target="_blank" rel="noopener">Alle Übungen als PDF</a></div><div id="ueb-liste">${uebListe()}</div>`);
 // Video: YouTube-Link oder Videodatei. Die Karte erscheint, sobald bei der Übung ein Video eingetragen ist
 function film(v){
  const y=v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
@@ -524,16 +513,19 @@ function kontrolle(){
 }
 
 /* ---------- Navigation ---------- */
-const SEITEN={start,taktiken,board:eigen,abo,clubs,transfermarkt:markt,coaching,registrieren,konto,kontrolle,pruefung,'verein-verifizieren':verifizieren};
+const SEITEN={start,taktiken,board:eigen,regeln,abo,clubs,transfermarkt:markt,coaching,'coaching-kinder':coaching,'coaching-junioren':coaching,'coaching-aktive':coaching,registrieren,konto,kontrolle,pruefung,'verein-verifizieren':verifizieren};
 const ALT={videos:'taktiken',preise:'abo',vereine:'clubs',bildkontrolle:'kontrolle',warteliste:'registrieren',uebungen:'coaching'}; // alte Links funktionieren weiter
 let letzte='';
 function zeichne(springen){
  let h=location.hash.slice(1)||'start'; h=ALT[h]||h;
  const ti=h.startsWith('taktik-')?TAKTIKEN.findIndex(t=>'taktik-'+t.id==h):-1; if(ti>=0){S.takt=ti;S.filter='Alle';}
  const v=h.startsWith('spieler-')||h.startsWith('uebung-')||h.startsWith('club-')?h:h.startsWith('taktik-')?'taktiken':SEITEN[h]?h:'start';
+ if(v.startsWith('coaching')) S.stufe={kinder:'Kinder',junioren:'Junioren',aktive:'Aktive'}[v.slice(9)]||'Alle';
  halt();
- $('#app').innerHTML=v.startsWith('spieler-')?profil(v.slice(8)):v.startsWith('uebung-')?uebung(v.slice(7)):v.startsWith('club-')?club(v.slice(5)):SEITEN[v]();
- const an=v.startsWith('spieler-')?'transfermarkt':v.startsWith('uebung-')?'coaching':v.startsWith('club-')||v=='verein-verifizieren'?'clubs':v=='board'?'taktiken':v;
+ $('#app').innerHTML=leiste(v)+(v.startsWith('spieler-')?profil(v.slice(8)):v.startsWith('uebung-')?uebung(v.slice(7)):v.startsWith('club-')?club(v.slice(5)):SEITEN[v]());
+ document.body.classList.toggle('auf-start',v=='start');
+ const an=v=='start'?v:bereichVon(v)?.h;
+ $('#menu').classList.toggle('on',!!an&&!$(`.tabs a[href="#${an}"]`));
  $$('.links a,.tabs a').forEach(a=>{const o=a.getAttribute('href')=='#'+an;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
  messen(); bild(); male(); betone();
  if(springen){ const z=v=='start'&&h!='start'&&document.getElementById(h); if(z) z.scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); if(ti>=0){ $('.board').scrollIntoView({behavior:'instant'}); spiele(); } }
@@ -543,7 +535,7 @@ const neu=()=>{const y=scrollY;zeichne(false);scrollTo({top:y,behavior:'instant'
 const tausche=(sel,html)=>{$(sel).outerHTML=html;merken();};
 function toast(t){ $$('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),2800); }
 
-$('#blatt').innerHTML=`<div class="blatt"><button class="chip zu" id="zu">Schliessen</button>${MENUE.map(m=>`<a href="#${m.h}">${m.b}<span>${m.n}<small>${m.s}</small></span></a>`).join('')}</div>`;
+$('#blatt').innerHTML=`<div class="blatt"><div class="reihe zwischen"><h2>Menü</h2><button class="chip zu" id="zu">Schliessen</button></div>${BEREICHE.map(b=>`<section><h3>${b.n}</h3><div>${b.u.map(([h,n])=>`<a href="#${h}">${h=='coaching'?'Alle Übungen':n}</a>`).join('')}</div></section>`).join('')}</div>`;
 $('#blatt').addEventListener('click',e=>{ if(e.target.id=='blatt'||e.target.closest('a,#zu')) $('#blatt').close(); });
 $('#menu').addEventListener('click',()=>$('#blatt').showModal());
 
@@ -551,8 +543,8 @@ document.addEventListener('click',e=>{
  const pl=e.target.closest('[data-plan]'); if(pl) S.plan=pl.dataset.plan;
  const a=e.target.closest('a[href^="#"]');
  if(a&&a.getAttribute('href')==(location.hash||'#start')) { e.preventDefault(); zeichne(true); return; }
- const b=e.target.closest('button'); if(!b) return; const d=b.dataset, taktiksSeite=letzte=='taktiken';
- const neuTakt=()=>{const x=$('.liste')?.scrollLeft||0;tausche('#takt',taktTeil(taktiksSeite));$('.liste').scrollLeft=x;male();betone();};
+ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+ const neuTakt=()=>{const x=$('.liste')?.scrollLeft||0;tausche('#takt',taktTeil());$('.liste').scrollLeft=x;male();betone();};
  if(d.takt!==undefined){halt();S.takt=+d.takt;neuTakt();$(`[data-takt="${d.takt}"]`).focus({preventScroll:true});spiele();}
  else if(d.filter){halt();S.filter=d.filter;if(d.filter!='Alle'&&tk().k!=d.filter)S.takt=TAKTIKEN.findIndex(t=>t.k==d.filter);neuTakt();}
  else if(d.schritt!==undefined){halt();setzeFamos(+d.schritt-1);schrittZu(+d.schritt);}
@@ -561,9 +553,8 @@ document.addEventListener('click',e=>{
  else if(d.phase){S.brett.ball=d.phase=='mit';phaseZeigen();umbau();}
  else if(d.stil){Object.assign(S.brett,STILE[d.stil],{stil:d.stil});for(const k of ['linie','breite','laenge','av','st','sechs'])$('#t-'+k).value=S.brett[k];umbau();$(`[data-stil="${d.stil}"]`).focus({preventScroll:true});}
  else if(b.id=='board-leer'){S.brett=LEER();neu();eigenSpeichern();}
- else if(d.regel!==undefined){S.regel[d.regel]=!S.regel[d.regel];tausche('#regeln',regeln());$(`[data-regel="${d.regel}"]`).focus({preventScroll:true});}
+ else if(d.regel!==undefined){S.regel[d.regel]=!S.regel[d.regel];tausche('#regeln',regelKarten());$(`[data-regel="${d.regel}"]`).focus({preventScroll:true});}
  else if(d.pos){S.pos=d.pos;$$('#tm-pos button').forEach(x=>{const o=x.dataset.pos==S.pos;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#treffer').innerHTML=treffer();merken();}
- else if(d.stufe){S.stufe=d.stufe;$$('#ueb-stufe button').forEach(x=>{const o=x.dataset.stufe==S.stufe;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);});$('#ueb-liste').innerHTML=uebListe();merken();}
  else if(b.id=='tm-leer'){Object.assign(S,{pos:'Alle',liga:'Alle',jg:'Alle',q:''});neu();}
  else if(d.vok){S.vdec[d.vok]='ok';neu();} else if(d.vno){S.vdec[d.vno]='no';neu();} else if(d.vundo){delete S.vdec[d.vundo];neu();}
  else if(b.id=='v-neu'){S.antrag=null;delete S.vdec.antrag;delete S.check.antrag;zeichne(true);}

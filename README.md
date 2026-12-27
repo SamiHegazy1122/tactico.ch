@@ -19,9 +19,13 @@ Berühmte Taktiken am animierten Board, eigenes Taktikboard, Coaching, Transferm
 - Oder in VS Code die Erweiterung **Live Server** installieren, Rechtsklick auf `index.html` → **Open with Live Server**. Dann lädt die Seite bei jeder Änderung automatisch neu.
 
 ## Seiten (über die Adresse nach dem #)
-`#start`, `#taktiken`, `#taktik-falsche-neun` (startet eine Taktik direkt), `#board`, `#abo`, `#clubs`, `#club-fc-musterdorf`, `#verein-verifizieren`, `#transfermarkt`, `#coaching`, `#uebung-rondo`, `#konto`, `#registrieren`, `#spieler-luca-meier`, `#bildkontrolle`
-
-Jeder Buchstabe von TACTICO ist ein Menü: **T**aktiken, **A**bo, **C**lubs, **T**ransfermarkt, **I**ch, **C**oaching, **O**nline gehen.
+Die Startseite (`#start`) ist nur der Einstieg: Rasen, dahinter das Menü. Alles andere hat eine eigene Seite. Die Aufteilung steht in `app.js` in der Liste `BEREICHE`.
+- **Taktiken:** `#taktiken`, `#board`, `#regeln`. `#taktik-falsche-neun` startet eine Taktik direkt.
+- **Transfermarkt:** `#transfermarkt`, `#spieler-luca-meier`
+- **Coaching:** `#coaching`, `#coaching-kinder`, `#coaching-junioren`, `#coaching-aktive`, `#uebung-rondo`
+- **Clubs:** `#clubs`, `#verein-verifizieren`, `#pruefung`, `#club-fc-musterdorf`
+- **Für dich:** `#konto`, `#registrieren`, `#abo`
+- **Nur fürs Team, nicht im Menü:** `#kontrolle`
 
 ## Spielerfoto einfügen
 Bild (Hochformat 4:5) in den Ordner legen und in `app.js` beim Spieler unter `foto` den Dateinamen eintragen, zum Beispiel `foto:'luca.jpg'`. Unter `spiele` kommt die Anzahl Spiele, sobald sie bekannt ist. Die Ligen stehen in der Liste `LIGEN`.
