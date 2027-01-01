@@ -9,14 +9,14 @@ const sp=(id,name,position,geb,verein,liga,pass,fuss,x={})=>({id,vorname:name.sp
 let SPIELER=[sp('luca-meier','Luca Meier','Torhüter','2007-03-14','fc-musterdorf','3. Liga','100001','rechts'),sp('arben-krasniqi','Arben Krasniqi','Sturm','2004-08-02','sc-beispielstadt','2. Liga','100009','links'),sp('noah-steiner','Noah Steiner','Mittelfeld','2006-11-21','fc-probe','1. Liga Classic','100008','rechts'),
  sp('david-rossi','David Rossi','Verteidigung','2001-05-09','fc-musterdorf','3. Liga','100004','rechts'),sp('elias-brunner','Elias Brunner','Mittelfeld','2010-01-30','sv-muster','U-19','100010','beidfüssig'),sp('malik-osei','Malik Osei','Sturm','1999-06-17','sc-testdorf','4. Liga','100011','rechts'),
  sp('jonas-keller','Jonas Keller','Verteidigung','2003-02-18','sv-muster','4. Liga','100201','rechts',{team:null}),sp('leon-fischer','Leon Fischer','Mittelfeld','2010-09-05','fc-musterdorf','Junioren B','100202','links',{team:null,verein_ok:null})];
-const konten={}, meldungen=[]; let ich=null, zahl=0, code='', rueck='konto';
+const konten={}, meldungen=[]; let ich=null, zahl=0, code='';
 const stop=(...l)=>{throw {fehler:l};}, v=id=>VEREINE.find(x=>x.id==id), unter18=p=>R.alter(p.geb)<18, erwachsen=k=>!!k?.ausweis;
 const passt=p=>p.kind?erwachsen(konten[p.konto]):unter18(p)?!!p.zugestimmt:!p.konto||erwachsen(konten[p.konto])&&R.gleichePerson(konten[p.konto].ausweis,p);
 const person=p=>p.konto?passt(p):p.person, online=p=>p.team=='ok'&&p.verein_ok=='ok'&&v(p.verein)?.stand=='ok'&&person(p);
 const mein=()=>VEREINE.filter(x=>x.konto==ich?.email).at(-1), vertritt=()=>{const m=mein();return ich&&m?.stand=='ok'&&erwachsen(ich)?m:null;};
 const sicht=p=>({...p,n:`${p.vorname} ${p.nachname}`,c:v(p.verein).n,cid:p.verein,person:person(p),online:online(p),unter18:unter18(p)});
-const karte=p=>({id:p.id,n:p.kind?`${p.vorname} ${p.nachname[0]}.`:`${p.vorname} ${p.nachname}`,p:p.position,jg:p.geb.slice(0,4),geb:unter18(p)?null:p.geb,c:v(p.verein).n,cid:p.verein,l:p.liga,f:p.fuss,foto:p.foto,spiele:null,nurVereine:p.kind||undefined});
-const stand=()=>{ const m=mein(), rep=vertritt(); return {tactico:1,fehlt:[],test:false,vereine:VEREINE.filter(x=>x.stand=='ok'),spieler:SPIELER.filter(p=>online(p)&&(!p.kind||rep)).map(karte),
+const karte=p=>({id:p.id,n:p.kind?`${p.vorname} ${p.nachname[0]}.`:`${p.vorname} ${p.nachname}`,p:p.position,jg:p.geb.slice(0,4),c:v(p.verein).n,cid:p.verein,l:p.liga,f:p.fuss,foto:p.foto,spiele:null,nurVereine:p.kind||undefined});
+const stand=()=>{ const m=mein(), rep=vertritt(); return {tactico:1,echt:true,test:false,fehlt:[],vereine:VEREINE.filter(x=>x.stand=='ok'),spieler:SPIELER.filter(p=>online(p)&&(!p.kind||rep)).map(karte),
  ich:ich&&{email:ich.email,team:false,ausweis:erwachsen(ich)?{ok:true,name:`${ich.ausweis.vorname} ${ich.ausweis.nachname}`}:{ok:false,grund:ich.grund},spieler:SPIELER.filter(p=>p.konto==ich.email&&!p.kind).map(sicht)[0]||null,kinder:SPIELER.filter(p=>p.konto==ich.email&&p.kind||p.fkonto==ich.email).map(sicht),
   verein:m||null,anfragen:rep?SPIELER.filter(p=>p.verein==rep.id&&p.verein_ok!='nein').map(p=>({ok:p.verein_ok=='ok',id:p.id,n:`${p.vorname} ${p.nachname}`,geb:p.geb,l:p.liga,pass:p.pass})):[]}}; };
 const kontrolle=()=>({fehlt:[],test:false,vereine:VEREINE.filter(x=>x.mail&&x.gesetzt).map(x=>{const a=x.konto?konten[x.konto]?.ausweis:null;const n=x.konto?a&&`${a.vorname} ${a.nachname}`:x.ausweis;return {...x,ausweis:n,bereit:!!n};}).reverse(),
@@ -40,14 +40,14 @@ const WEGE={
   return {...stand(),id:p.id};
  },
  'spieler/loeschen'({id}){ meins(id); SPIELER=SPIELER.filter(p=>p.id!=id); return stand(); },
- ausweis({eltern}){ rueck=eltern?'eltern':'konto'; return {url:'#ausweis-vorschau'}; }, 'ausweis/stand':stand,
+ ausweis({ja}){ if(!ja) stop('Bitte bestätige zuerst, dass du mit der Prüfung einverstanden bist.'); return {url:'#ausweis-vorschau'}; }, 'ausweis/stand':stand,
  'vs-ausweis'({wie}){ // So könnte die Prüfung ausgehen
   const p=SPIELER.find(x=>x.konto==ich.email&&!x.kind&&!unter18(x)), w=mein()?.wer?.split(',')[0].split(' '); ich.grund=null;
   if(wie=='jung') ich.grund='Das ist der Ausweis von jemandem unter 18. Diesen Schritt muss ein Erwachsener machen.';
   else if(wie=='name'&&p) ich.ausweis={vorname:'Andere',nachname:'Person',geb:'1990-01-01'};
   else if(wie=='name') ich.grund='Das Gesicht passt nicht zum Ausweis. Bitte mach es selbst, mit deinem eigenen Ausweis.';
   else ich.ausweis=p?{vorname:p.vorname,nachname:p.nachname,geb:p.geb}:{vorname:w?.[0]||'Erika',nachname:w?.slice(1).join(' ')||'Beispiel',geb:'1982-04-12'};
-  return {...stand(),hin:rueck};
+  return stand();
  },
  'vs-verein'({id}){ SPIELER.find(p=>p.id==id).verein_ok='ok'; return stand(); },
  'eltern/ansehen'(){ const p=linkKind(); return {...sicht(p),zugestimmt:false}; },

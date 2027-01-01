@@ -1,10 +1,13 @@
 // Alles, was ausserhalb liegt: E-Mail (Resend), Ausweis-Prüfung (Stripe Identity) und die Websites der Vereine
-const http=require('http'), https=require('https'), dns=require('dns'), net=require('net');
-const basis={mail:process.env.MAIL_BASIS||'https://api.resend.com',stripe:process.env.STRIPE_BASIS||'https://api.stripe.com'}; // nur die Tests ändern das
+const http=require('http'), https=require('https'), dns=require('dns'), net=require('net'), {randomUUID}=require('crypto');
+const basis={get mail(){return process.env.MAIL_BASIS||'https://api.resend.com';},get stripe(){return process.env.STRIPE_BASIS||'https://api.stripe.com';}}; // nur die Tests ändern das
 
-async function mail(an,betreff,zeilen){
+const {vorlage}=require('./mailvorlage');
+// Ohne eigene Domain verschickt Resend nur an die eigene Adresse. Für den Testbetrieb reicht das
+async function mail(an,betreff,inhalt){
+ if(!process.env.RESEND_API_KEY) throw new Error('E-Mail: RESEND_API_KEY fehlt');
  const r=await fetch(basis.mail+'/emails',{method:'POST',headers:{authorization:'Bearer '+process.env.RESEND_API_KEY,'content-type':'application/json'},
-  body:JSON.stringify({from:process.env.MAIL_VON,to:[an],subject:betreff,text:zeilen.join('\n\n')+'\n\nTactico.ch'}),signal:AbortSignal.timeout(8000)});
+  body:JSON.stringify({from:process.env.MAIL_VON||'Tactico <onboarding@resend.dev>',to:[an],subject:betreff,...vorlage(inhalt),headers:{'X-Entity-Ref-ID':randomUUID()},...(inhalt.antwort&&{reply_to:inhalt.antwort})}),signal:AbortSignal.timeout(8000)});
  if(!r.ok) throw new Error('E-Mail '+r.status+' '+(await r.text()).slice(0,200));
 }
 

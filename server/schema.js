@@ -52,4 +52,11 @@ create table tactico.protokoll(id bigserial primary key, konto uuid, was text no
 -- Nur unser Server darf an die Daten. Die öffentliche Schnittstelle von Supabase kommt nicht dran
 do $$ declare t text; begin for t in select tablename from pg_tables where schemaname='tactico' loop execute format('alter table tactico.%I enable row level security',t); end loop; end $$;
 revoke all on schema tactico from public;
+`,`
+-- test = im Testbetrieb entstanden. Verschwindet von selbst, sobald die echte Anmeldung offen ist
+alter table tactico.konten add column test boolean not null default false, add column zuletzt timestamptz not null default now(), add column gewarnt timestamptz;
+alter table tactico.vereine add column test boolean not null default false;
+-- Wann jemand ausdrücklich ja gesagt hat, und zu welcher Fassung vom Text
+alter table tactico.spieler add column einwilligung timestamptz, add column fassung text;
+alter table tactico.ausweise add column einwilligung timestamptz, add column fassung text;
 `];
