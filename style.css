@@ -26,7 +26,7 @@ img,svg{max-width:100%;display:block}
 #app:focus{outline:0}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:6px;font-weight:750;text-decoration:none;white-space:nowrap;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
+.btn:hover{box-shadow:0 3px 0 rgba(0,20,0,.35)}
 .gelb{background:var(--gelb);color:var(--navy)}
 .navy{background:var(--navy);color:#fff}
 .linie{background:none;border:2px solid currentColor}
@@ -214,13 +214,10 @@ label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
 .check{display:flex;gap:12px;align-items:center;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--rasen);flex:none}
 .fehler{color:#b3130b;font-weight:700}
-.hinweis{background:var(--hell);border-radius:8px;padding:18px}
-.schritte{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px;font-weight:750;font-size:15px}
+.hinweis{background:var(--hell);color:var(--navy);border-radius:8px;padding:18px}
+.schritte{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:18px;font-weight:750;font-size:15px}
 .schritte div{padding:10px 0;border-top:7px solid rgba(255,255,255,.42)}
 .schritte .on,.schritte .fertig{border-color:var(--gelb)}
-.wahl{display:flex;gap:14px;align-items:flex-start;border:2px solid #b7c6b2;border-radius:8px;padding:18px;cursor:pointer}
-.wahl.on{border-color:var(--navy);background:var(--hell)}
-.wahl input{width:22px;height:22px;accent-color:var(--navy);margin:2px 0 0;flex:none}
 .foto{width:96px;height:116px;border-radius:8px;display:grid;place-items:end center;overflow:hidden;flex:none}
 .ablage{position:relative;border:3px dashed var(--rasen);border-radius:10px;display:grid;place-items:center;text-align:center;min-height:240px;padding:20px;cursor:pointer}
 .ablage input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
@@ -228,6 +225,25 @@ label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
 .ablauf{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:12px;font-weight:650}
 .ablauf li{display:flex;gap:12px;align-items:center}
 .ablauf i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none;background:var(--rasen);color:#fff}
+
+/* Anmeldung, Konto, Eltern-Portal, Kontrolle */
+.schmal{max-width:600px}.mittel{max-width:980px}
+.g2>.breitkarte,.g2>.betont{grid-column:1/-1}
+.betont{background:var(--gelb)}.betont .hinweis{background:#fff}
+.g2{align-items:start}
+.punkteliste{padding-left:22px;margin:0;display:grid;gap:8px}.punkteliste li::marker{color:var(--rasen)}.betont .punkteliste li::marker{color:var(--navy)}
+.vs{border:2px dashed var(--navy);background:#fff;margin-top:16px}
+.code{overflow-wrap:anywhere}
+#l-code{font-size:26px;font-weight:800;letter-spacing:.3em}#l-code::placeholder{font-size:16px;font-weight:500;letter-spacing:0}
+.einsicht{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;margin:18px 0;align-items:start}
+.einsicht .spieler:hover{transform:none}.einsicht dl{margin-top:8px}.einsicht dl div,.betont .zeile{border-color:var(--navy)}
+.auto{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px;font-weight:650;color:#8a4b00}.auto .ja{color:#1b5c1a}
+.ohnebild{width:110px;min-height:110px;display:grid;place-items:center;text-align:center;background:var(--hell);border-radius:8px;padding:10px;font-size:15px;font-weight:700}
+.pruef p{overflow-wrap:anywhere}.haekchen .check{padding:5px 0}
+.wahlen .btn{white-space:normal;min-height:52px;height:auto;padding-block:10px;line-height:1.25;text-align:center}
+.recht-text{max-width:860px}.recht-text h2{margin:30px 0 10px;font-size:25px}.recht-text p+p,.recht-text ul+p,.recht-text p+ul{margin-top:10px}
+.recht a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:700px){.breitkarte .zeile{grid-template-columns:minmax(0,1fr)}.einsicht{grid-template-columns:110px minmax(0,1fr);gap:14px}.einsicht .portrait span{font-size:12px;left:6px;top:6px;padding:3px 7px}.pruef .ohnebild{width:84px}}
 
 /* Profil, Konto, Bildkontrolle */
 .profil{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin:14px 0 36px}
@@ -282,5 +298,5 @@ dialog::backdrop{background:rgba(3,28,5,.7)}
 }
 @media(max-width:380px){
  .leiste .w{padding-inline:2px}.leiste a{padding-inline:6px;font-size:14px}
- .kachel b{font-size:18px}.ansage .btn{padding:0 18px}
+ .kachel b{font-size:18px}.ansage .btn,.karte .btn{padding:0 18px}.karte .btn{white-space:normal;text-align:center}
 }

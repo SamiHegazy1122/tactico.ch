@@ -1,0 +1,13 @@
+{
+ "$schema": "https://openapi.vercel.sh/vercel.json",
+ "regions": ["fra1"],
+ "redirects": [{"source": "/(server|test|werkzeug)/(.*)", "destination": "/", "permanent": false}],
+ "rewrites": [{"source": "/api/:pfad(.*)", "destination": "/api/index?pfad=:pfad"}],
+ "headers": [{"source": "/(.*)", "headers": [
+  {"key": "Content-Security-Policy", "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"},
+  {"key": "X-Content-Type-Options", "value": "nosniff"},
+  {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+  {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()"},
+  {"key": "Strict-Transport-Security", "value": "max-age=31536000"}
+ ]}]
+}

@@ -1,0 +1,8 @@
+{
+ "name": "tactico",
+ "private": true,
+ "description": "Website und Anmeldung von Tactico.ch",
+ "engines": {"node": "22.x"},
+ "scripts": {"start": "node werkzeug/server.mjs", "test": "node --test test/*.test.mjs"},
+ "dependencies": {"pg": "^8.23.1"}
+}
