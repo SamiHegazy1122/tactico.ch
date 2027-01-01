@@ -1,0 +1,302 @@
+/* Tactico.ch – Farben: Rasen, Kreide, Trikot-Navy, Gelbe Karte, Rote Karte */
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--rasen:#2c8526;--tief:#1b5c1a;--kreide:#fff;--navy:#0a1138;--gelb:#ffe11f;--rot:#e2231a;--hell:#eef6ea;--grau:#4b5a4a;--kopf:72px;--tabs:0px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--kopf) + 12px);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* der ganze Hintergrund ist gemähter Rasen */
+body{margin:0;color:var(--kreide);font:500 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--tabs);
+ background:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 150px,rgba(0,24,0,.13) 150px 300px),url(rasen.jpg) 0 0/384px,var(--rasen)}
+h1,h2,h3,h4,p,ul,figure{margin:0}
+h1,h2,h3,.zahl,.logo{font-stretch:125%;font-weight:850;line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,60px)}
+h2{font-size:clamp(30px,3.8vw,50px)}
+h3{font-size:21px;line-height:1.15}
+h4{font-size:17px;font-weight:800}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{max-width:100%;display:block}
+.w{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,3vw,32px)}
+.klein{font-size:15px}
+.reihe{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.zwischen{justify-content:space-between}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--gelb);color:var(--navy);padding:12px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+.weiss :focus-visible,.karte :focus-visible{outline-color:var(--navy)}
+#app:focus{outline:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:6px;font-weight:750;text-decoration:none;white-space:nowrap;transition:transform .15s}
+.btn:hover{box-shadow:0 3px 0 rgba(0,20,0,.35)}
+.gelb{background:var(--gelb);color:var(--navy)}
+.navy{background:var(--navy);color:#fff}
+.linie{background:none;border:2px solid currentColor}
+.chip{min-height:44px;padding:0 18px;border-radius:6px;border:2px solid currentColor;background:none;font-weight:700}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.auf-rasen .chip.on{background:#fff;border-color:#fff;color:var(--navy)}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:20;background:var(--tief);border-bottom:3px solid #fff}
+.nav{display:flex;align-items:center;gap:20px;height:calc(var(--kopf) - 3px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px}
+.links{display:flex;gap:2px;margin-left:auto}
+.links a{padding:11px 12px;text-decoration:none;font-weight:700;font-size:16px;border-radius:6px;white-space:nowrap}
+.links a:hover{background:rgba(255,255,255,.14)}
+.links a.on{background:#fff;color:var(--navy)}
+.nav .btn{min-height:46px;padding:0 18px}
+.tabs{display:none}
+@media(max-width:1020px){
+ :root{--kopf:62px;--tabs:calc(66px + env(safe-area-inset-bottom,0px))}
+ .links{display:none}.nav .btn{margin-left:auto;min-height:44px;font-size:15px;padding:0 14px}
+ .logo{font-size:20px}.nav .logo img{width:42px;height:42px}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:20;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;color:var(--navy);border-top:1px solid #cfdccb}
+ .tabs a,.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;text-decoration:none;border:0;background:none;padding:0}
+ .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+ .tabs .on{background:var(--rasen);color:#fff}
+}
+
+/* Startszene: der Rasen geht an der Mittellinie auf, dahinter liegt das Menü */
+.szene{height:200vh;position:relative}
+.buehne{position:sticky;top:var(--kopf);height:calc(100vh - var(--kopf) - var(--tabs));height:calc(100svh - var(--kopf) - var(--tabs));overflow:hidden;background:#0f3d10}
+.haelfte{position:absolute;left:0;right:0;overflow:hidden;will-change:transform;box-shadow:0 0 44px rgba(0,20,0,calc(var(--spalt,0)*.6))}
+.oben{top:0;height:var(--naht)}
+.unten{top:var(--naht);height:calc(var(--h) - var(--naht))}
+.haelfte::after{content:"";position:absolute;left:0;right:0;height:5px;background:#fff;opacity:var(--spalt,0)}
+.oben::after{bottom:0}.unten::after{top:0}
+.feld{position:absolute;left:0;right:0;top:0;height:var(--h);background:radial-gradient(ellipse 85% 60% at 50% var(--naht),rgba(190,255,120,.2),rgba(0,30,4,.5)),repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 var(--bahn),rgba(0,24,0,.16) var(--bahn) calc(var(--bahn)*2)),url(rasen.jpg) 0 0/384px,var(--rasen);--bahn:calc(var(--naht)/3)}
+.unten .feld{top:calc(var(--naht)*-1)}
+.feld>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:3}
+.wort{position:absolute;left:0;right:0;top:var(--naht);height:0;display:flex;justify-content:center;align-items:center;font-weight:900;font-stretch:125%;line-height:1;white-space:nowrap}
+.wort span{flex:none;display:flex;align-items:center}
+.wort i{flex:none;width:.76em;height:.76em;margin-left:.05em}
+.ball{position:absolute;background:url(ball.webp) 0 0/1200% 100%;aspect-ratio:1;border-radius:50%}
+.buehne .ball{left:0;top:0;width:130px;will-change:transform;pointer-events:none}
+.menue{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:20px max(16px,calc((100% - 1176px)/2)) 18px}
+.menue h2{font-size:clamp(23px,2.4vw,34px)}.menue h3{font-size:18px;margin-top:4px}
+.kacheln{flex:1 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.drei{flex:0 0 128px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kachel{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(12px,1.8vw,26px);border-radius:10px;text-decoration:none;will-change:transform}
+.kachel b{font-size:clamp(19px,1.9vw,30px);font-weight:850;font-stretch:115%;line-height:1.1;letter-spacing:-.01em}
+.kachel small{font-size:clamp(14px,1.2vw,17px);line-height:1.3;margin-top:3px}
+.kachel svg{position:absolute;right:clamp(12px,1.8vw,26px);top:clamp(12px,1.8vw,26px);height:40%;width:auto;max-width:70%;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;transition:transform .2s}
+.kachel:hover svg{transform:scale(1.07)}
+.drei .kachel{padding:14px 18px}.drei .kachel b{font-size:20px}.drei .kachel svg{right:18px;top:14px;height:38%}
+.kachel circle{stroke-width:3}.k-navy circle{fill:#fff;stroke:none}.k-navy .gegner{fill:var(--rot)}
+.lauf{stroke:var(--gelb);stroke-width:3}.weg{stroke-dasharray:1}
+.k-navy{background:var(--navy)}.k-gelb{background:var(--gelb);color:var(--navy)}.k-weiss{background:#fff;color:var(--navy)}.k-gruen{background:var(--rasen)}.k-rot{background:var(--rot)}
+.k-weiss:focus-visible,.k-gelb:focus-visible{outline-color:var(--navy);outline-offset:-6px}
+.ansage{position:absolute;inset:auto 0 0;padding-bottom:clamp(22px,4.5vh,52px)}
+.ansage h1{font-size:clamp(28px,4vw,56px)}
+.ansage p{max-width:500px;margin:14px 0 20px;font-size:18px}
+.ruhig .szene{height:auto}.ruhig .buehne{position:relative;top:0;height:auto}.ruhig .menue{position:static}.ruhig .kacheln{flex:none;grid-auto-rows:170px}.ruhig .drei{grid-auto-rows:120px}.ruhig .ansage{position:static;padding-block:44px}
+
+/* Leiste mit den Unterpunkten einer Abteilung */
+.leiste{background:#fff;color:var(--navy)}
+.leiste .w{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.leiste a{flex:none;display:flex;align-items:center;min-height:52px;padding:4px 16px 0;border-bottom:4px solid transparent;text-decoration:none;font-weight:700;white-space:nowrap}
+.leiste a:hover{border-color:#c4d8bf}.leiste a.on{border-color:var(--rasen);color:var(--tief);font-weight:850}
+.leiste :focus-visible{outline-color:var(--navy);outline-offset:-4px}
+.auf-start .fuss{display:none}
+
+/* Abschnitte */
+.kopf{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;margin-bottom:clamp(24px,3vw,40px)}
+.kopf p{max-width:520px}
+.weiss{background:#fff;color:var(--navy)}
+.seite{padding-block:clamp(34px,5vw,64px) clamp(56px,7vw,100px)}
+.seite h1{font-size:clamp(28px,8.6vw,60px);font-weight:900;margin-bottom:12px}
+.seite .vor{max-width:600px;font-size:18px;margin-bottom:clamp(24px,3vw,40px)}
+.karte{background:#fff;color:var(--navy);border-radius:10px;padding:clamp(20px,2.6vw,34px)}
+.g{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+
+/* Taktiken */
+.takt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:clamp(20px,3vw,44px);align-items:start}
+.liste{display:grid;gap:6px}
+.liste button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;padding:8px 16px;border:0;border-radius:6px;background:rgba(6,50,8,.62);color:#fff;min-height:44px}
+.liste button:hover{background:rgba(6,50,8,.85)}
+.liste button.on{background:#fff;color:var(--navy)}
+.liste b{font-weight:800}
+.liste small{font-size:14px;grid-column:1/-1}
+.board svg{width:100%;overflow:visible}
+.board text{text-anchor:middle;font-family:Archivo,sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none}
+.board .nr{font-weight:850}
+.board .nm{font-weight:750;fill:#fff;stroke:#0f3d10;stroke-width:.55;paint-order:stroke;stroke-linejoin:round}
+.zieh{cursor:grab;touch-action:none}.zieh:focus{outline:0}.zieh:focus-visible circle:nth-of-type(2),.greift circle:nth-of-type(2){stroke:var(--gelb);stroke-width:.9}.greift{cursor:grabbing}
+.titel small{font-size:16px;font-weight:600;font-stretch:100%;letter-spacing:0;margin-left:10px}
+.kern{font-weight:750;font-size:18px;color:var(--gelb);margin:4px 0 10px;line-height:1.3}
+.neben{opacity:.62}.kompakt .neben .nm,.kompakt .stumm .nm{display:none}
+#satz{font-size:19px;font-weight:700;line-height:1.3;min-height:2.6em;margin-top:12px}
+.tasten{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:10px;max-width:420px;margin:2px 0 12px}
+.tasten .linie{font-size:30px;line-height:1;padding:0 0 4px}
+.eigen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.steuer{display:grid;gap:20px;padding:22px}.g2x{grid-template-columns:minmax(0,1fr);gap:14px}
+.wahlzeile{display:flex;gap:14px 24px;align-items:end;margin-bottom:24px;flex-wrap:wrap}.wahlzeile .f{width:130px}.stilwahl{font-size:15px;flex:1 1 300px}#stile{display:flex;gap:8px;margin-top:6px;overflow-x:auto;padding:3px}#stile .chip{flex:none;padding:0 15px}
+.steuer .chip{padding:0 13px;font-size:15px}
+.regler{display:grid;font-weight:750}
+.regler input{width:100%;height:36px;accent-color:var(--rasen);margin:0;cursor:pointer}
+.enden{display:flex;justify-content:space-between;font-size:14px;font-weight:550}.enden i{font-style:normal}
+#tipps{padding:0;list-style:none;display:grid;gap:8px;margin:18px 0}
+.gross{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.club{display:flex;gap:18px;align-items:center;text-decoration:none;transition:transform .2s}.club:hover{transform:translateY(-4px)}.club p{margin:4px 0 8px}
+.club>div,.clubkopf>div,.wappen+div{min-width:0;overflow-wrap:anywhere}
+.wappen{width:72px;height:83px;object-fit:contain;flex:none}.clubkopf .wappen{width:120px;height:138px}
+.clubkopf{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin:18px 0 32px}.clubkopf h1{margin-bottom:12px}
+.haken{display:inline-flex;gap:7px;align-items:center;font-weight:750;font-size:16px}.haken svg{width:20px;height:20px}
+.clubkopf .haken{background:#fff;color:var(--navy);padding:7px 13px;border-radius:6px}
+.f input[type=file]{padding:11px 12px}
+.weisshaken .haken{background:#fff;color:var(--navy);padding:7px 13px;border-radius:6px}
+.melden{border:0;background:none;color:inherit;padding:10px 0;font-size:15px;font-weight:650;text-decoration:underline;text-align:left}
+.code{font-size:clamp(24px,5vw,38px);font-weight:850;letter-spacing:.04em;margin:12px 0;overflow-wrap:anywhere}
+.haekchen{margin-top:12px;border-top:1px solid #cbd8c8;padding-top:6px}.offen{font-size:20px;font-weight:750;margin:8px 0 16px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+a.zeile:hover h3{text-decoration:underline}
+a.zeile{text-decoration:none}
+.punkte{display:flex;gap:6px;margin-top:6px}
+.punkte button{flex:1;height:30px;border:0;background:none;padding:0}
+.punkte button::before{content:"";display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.4)}
+.punkte button.on::before{background:var(--gelb)}
+@media(max-width:860px){.takt{grid-template-columns:minmax(0,1fr)}.eigen{grid-template-columns:minmax(0,1fr)}.eigen .board{order:-1}
+ .liste{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*clamp(16px,3vw,32px));padding:4px clamp(16px,3vw,32px) 10px;scroll-padding:16px}.liste button{flex:0 0 auto;max-width:230px;scroll-snap-align:start}}
+
+/* Listen */
+.zeile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 0;border-top:2px solid var(--navy)}
+.zeile:last-child{border-bottom:2px solid var(--navy)}
+.zeile p{color:var(--grau)}
+
+/* Schiri-Karten */
+.schiri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.5vw,34px)}
+.schiri button{border:0;border-radius:12px;background:var(--gelb);color:var(--navy);text-align:left;padding:clamp(20px,2.4vw,32px);min-height:clamp(220px,27vw,340px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;font-weight:800;font-size:clamp(20px,2vw,26px);line-height:1.2;box-shadow:10px 14px 0 rgba(0,28,0,.3);transition:transform .2s}
+.schiri button:nth-child(1){transform:rotate(-2.5deg)}.schiri button:nth-child(3){transform:rotate(2deg)}
+.schiri button:hover{transform:translateY(-6px)}
+.schiri button.auf{background:var(--rot);color:#fff}
+.schiri small{font-size:16px;font-weight:650}
+@media(max-width:760px){.schiri{grid-template-columns:minmax(0,1fr)}.schiri button{min-height:170px}}
+
+/* Spielerprofile */
+.kabine{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:34px 20px}
+.spieler{text-decoration:none;background:#fff;color:var(--navy);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.spieler:hover{transform:translateY(-6px)}
+.portrait{position:relative;aspect-ratio:4/5;background:#e3eae4;overflow:hidden}
+.portrait img,.portrait svg{width:100%;height:100%;object-fit:cover}
+.portrait span{position:absolute;left:12px;top:12px;background:#fff;color:var(--navy);font-size:14px;font-weight:750;padding:4px 10px;border-radius:5px}
+.info{padding:16px}.info p{font-size:15px;margin:3px 0 10px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #cbd8c8;font-size:15px}dd{margin:0;font-weight:750;text-align:right}
+.kabine.breit{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.skizze{display:block;width:100%;height:auto}.spieler .skizze{aspect-ratio:3/2;background:#2C8526}
+.uebung .kopf{margin:14px 0 28px}.uebung .kopf p{font-size:19px;margin-top:10px}.uebung .skizze{border-radius:10px;border:2px solid #fff}
+.uebung figcaption{font-weight:750;margin-top:10px}.legende{display:block;width:100%;max-width:460px;margin:20px 0 26px}
+.uebung .karte h3{margin-bottom:12px}.uebung ul,.uebung ol{padding-left:22px;margin:0}.uebung li{margin-bottom:8px}
+.film{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#0A1138}
+.profil dl{margin-top:16px;max-width:520px}.profil dl div{border-color:rgba(255,255,255,.55);font-size:17px;padding:10px 0}
+.profil .portrait{border-radius:10px;width:100%;max-width:330px}
+.suche{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,.7fr);gap:16px;margin-bottom:18px}
+@media(max-width:600px){.suche{grid-template-columns:minmax(0,1fr)}}
+
+/* Abo als Matchtickets */
+.tickets{display:grid;gap:18px}
+.ticket{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) 220px;background:#fff;color:var(--navy);border-radius:12px;
+ -webkit-mask:radial-gradient(circle 13px at calc(100% - 220px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at calc(100% - 220px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+ mask:radial-gradient(circle 13px at calc(100% - 220px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at calc(100% - 220px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.ticket.top{background:var(--gelb)}
+.ticket>*{padding:clamp(20px,2.4vw,32px)}
+.ticket ul{padding-left:20px;margin:0;align-self:center;padding-block:20px;line-height:1.7}
+.ticket li::marker{color:var(--rasen)}
+.ticket.top li::marker{color:var(--navy)}
+.abriss{border-left:3px dashed var(--navy);display:grid;place-items:center}
+.zahl{font-size:clamp(34px,3.6vw,48px)}
+.zahl small{font-size:16px;font-weight:650;font-stretch:100%;letter-spacing:0}
+@media(max-width:900px){.ticket{grid-template-columns:minmax(0,1fr);-webkit-mask:none;mask:none}.ticket ul{padding:0 20px 20px 40px}.abriss{border-left:0;border-top:3px dashed var(--navy)}.abriss .btn{width:100%}}
+
+/* Formulare */
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
+.f input,.f select{width:100%;min-height:50px;border-radius:6px;border:2px solid var(--navy);background:#fff;color:var(--navy);padding:0 14px;font-size:16px;font-weight:500}
+.f input::placeholder{color:#66715f}
+.check{display:flex;gap:12px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--rasen);flex:none}
+.fehler{color:#b3130b;font-weight:700}
+.hinweis{background:var(--hell);color:var(--navy);border-radius:8px;padding:18px}
+.schritte{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:18px;font-weight:750;font-size:15px}
+.schritte div{padding:10px 0;border-top:7px solid rgba(255,255,255,.42)}
+.schritte .on,.schritte .fertig{border-color:var(--gelb)}
+.foto{width:96px;height:116px;border-radius:8px;display:grid;place-items:end center;overflow:hidden;flex:none}
+.ablage{position:relative;border:3px dashed var(--rasen);border-radius:10px;display:grid;place-items:center;text-align:center;min-height:240px;padding:20px;cursor:pointer}
+.ablage input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.ablage img{max-height:220px;border-radius:8px}
+.ablauf{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:12px;font-weight:650}
+.ablauf li{display:flex;gap:12px;align-items:center}
+.ablauf i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none;background:var(--rasen);color:#fff}
+
+/* Anmeldung, Konto, Eltern-Portal, Kontrolle */
+.schmal{max-width:600px}.mittel{max-width:980px}
+.g2>.breitkarte,.g2>.betont{grid-column:1/-1}
+.betont{background:var(--gelb)}.betont .hinweis{background:#fff}
+.g2{align-items:start}
+.punkteliste{padding-left:22px;margin:0;display:grid;gap:8px}.punkteliste li::marker{color:var(--rasen)}.betont .punkteliste li::marker{color:var(--navy)}
+.vs{border:2px dashed var(--navy);background:#fff;margin-top:16px}
+.code{overflow-wrap:anywhere}
+#l-code{font-size:26px;font-weight:800;letter-spacing:.3em}#l-code::placeholder{font-size:16px;font-weight:500;letter-spacing:0}
+.einsicht{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;margin:18px 0;align-items:start}
+.einsicht .spieler:hover{transform:none}.einsicht dl{margin-top:8px}.einsicht dl div,.betont .zeile{border-color:var(--navy)}
+.auto{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px;font-weight:650;color:#8a4b00}.auto .ja{color:#1b5c1a}
+.ohnebild{width:110px;min-height:110px;display:grid;place-items:center;text-align:center;background:var(--hell);border-radius:8px;padding:10px;font-size:15px;font-weight:700}
+.pruef p{overflow-wrap:anywhere}.haekchen .check{padding:5px 0}
+.wahlen .btn{white-space:normal;min-height:52px;height:auto;padding-block:10px;line-height:1.25;text-align:center}
+.recht-text{max-width:860px}.recht-text h2{margin:30px 0 10px;font-size:25px}.recht-text p+p,.recht-text ul+p,.recht-text p+ul{margin-top:10px}
+.recht a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:700px){.breitkarte .zeile{grid-template-columns:minmax(0,1fr)}.einsicht{grid-template-columns:110px minmax(0,1fr);gap:14px}.einsicht .portrait span{font-size:12px;left:6px;top:6px;padding:3px 7px}.pruef .ohnebild{width:84px}}
+
+/* Profil, Konto, Bildkontrolle */
+.profil{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin:14px 0 36px}
+@media(max-width:700px){.profil{grid-template-columns:minmax(0,1fr)}}
+.pruef{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:start}
+@media(max-width:700px){.pruef{grid-template-columns:auto minmax(0,1fr)}.pruef .akt{grid-column:1/-1}}
+
+footer{background:var(--navy);color:#fff;border-top:5px solid #fff}
+.fuss{display:grid;grid-template-columns:1.7fr repeat(2,1fr);gap:32px;padding-block:52px 30px}
+.fuss .logo{font-size:30px;margin-bottom:14px}.fuss p{max-width:320px}
+.fuss h4{margin-bottom:8px}
+.fuss div>a:not(.logo),footer button{display:block;padding:8px 0;min-height:40px;text-decoration:none;border:0;background:none;text-align:left}
+.fuss a:not(.logo):hover,footer button:hover{text-decoration:underline}
+.recht{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;padding-block:14px 24px;font-size:15px}
+.recht span{display:flex;gap:20px}
+@media(max-width:760px){.fuss{grid-template-columns:1fr 1fr}.fuss>:first-child{grid-column:1/-1}}
+
+/* Menüblatt */
+dialog{border:0;padding:0;background:var(--rasen) url(rasen.jpg) 0 0/384px;color:#fff;width:100%;max-width:560px;max-height:100dvh;height:100dvh;margin:0 0 0 auto}
+dialog::backdrop{background:rgba(3,28,5,.7)}
+.blatt{min-height:100%;padding:14px 20px 24px;display:flex;flex-direction:column;gap:16px}
+.blatt section{border-top:2px solid rgba(255,255,255,.7);padding-top:12px}
+.blatt h3{font-size:23px;margin-bottom:10px}
+.blatt section div{display:flex;flex-wrap:wrap;gap:8px}
+.blatt a{display:flex;align-items:center;min-height:46px;padding:0 15px;border-radius:6px;background:#fff;color:var(--navy);font-weight:700;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabs) + 20px);transform:translateX(-50%);background:var(--gelb);color:var(--navy);font-weight:750;padding:14px 20px;border-radius:6px;z-index:50;width:max-content;max-width:calc(100% - 32px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Handy: Taktik wählen, Feld, Text und Tasten passen zusammen auf einen Bildschirm */
+@media(max-width:700px){
+ .leiste .w{padding-inline:6px;gap:0}.leiste a{flex:1 0 auto;justify-content:center;padding:4px 9px 0;font-size:15px}
+ .seite{padding-top:22px}.seite .vor{font-size:17px;margin-bottom:18px}
+ #takt .liste button{padding:9px 14px;min-height:56px;align-content:center}#takt .liste b{white-space:nowrap}
+ #takt .takt{gap:12px}#takt .titel{display:none}#takt .kern{margin:0 0 6px;font-size:17px}
+ #takt #brett{margin-inline:-10px}
+ #satz{font-size:17px;min-height:3.9em;margin-top:8px}
+ .tasten{max-width:none}
+ .eigen #svg{max-height:calc(100svh - var(--kopf) - var(--tabs) - 24px);margin-inline:auto}
+ .szene{height:180vh}
+ .wort{font-stretch:75%}.wort i{width:.7em;height:.7em}
+ .menue{gap:8px;padding:14px 12px 12px}.kacheln{gap:8px}
+ .kacheln:not(.drei){grid-template-columns:repeat(2,minmax(0,1fr))}.kachel b{font-stretch:105%}
+ .drei{flex-basis:96px}.drei .kachel{padding:9px 10px}.drei .kachel b{font-size:16px;font-stretch:95%}.drei .kachel small{font-size:13px;margin:0}.drei .kachel svg{right:9px;top:9px;height:32px}
+ .ansage h1{font-size:clamp(27px,8vw,34px)}.ansage p{font-size:17px;margin:10px 0 16px}
+}
+.ansage .reihe{flex-wrap:nowrap}
+.wisch{display:flex;gap:8px;align-items:center;font-size:16px;font-weight:650;white-space:nowrap}
+.wisch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px) and (max-height:730px){
+ .menue h3{font-size:16px;margin:0}.drei{flex-basis:78px}.drei .kachel svg{height:24px}
+ .ansage p{font-size:16px;line-height:1.4}.ansage{padding-bottom:16px}
+}
+@media(max-width:380px){
+ .leiste .w{padding-inline:2px}.leiste a{padding-inline:6px;font-size:14px}
+ .kachel b{font-size:18px}.ansage .btn,.karte .btn{padding:0 18px}.karte .btn{white-space:normal;text-align:center}
+}
