@@ -19,7 +19,7 @@ async function api(pfad,d){
 const nimm=a=>{ if(a.tactico) Object.assign(D,a,{geladen:true}); return a; };
 async function laden(){
  // Ohne Server (Vorschau auf claude.ai, Doppelklick auf index.html, Live Server) läuft alles mit Beispieldaten im Browser
- if(window.claude||location.protocol=='file:') mock=Vorschau();
+ if(window.claude||location.protocol=='file:'||/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) mock=Vorschau();
  try{ nimm(await api('stand')); }
  catch(e){ if(e.still&&/^(localhost|127\.)/.test(location.hostname)){ mock=Vorschau(); nimm(await api('stand')); } else { D.geladen=true; D.kaputt=true; } }
  D.vorschau=!!mock;
