@@ -73,6 +73,7 @@ function pruefeSpieler(d,{kind=false,heute=new Date(),mail=''}={}){
   if(!mailOk(d.eltern)) e.push('Unter 18: Bitte die E-Mail deiner Eltern angeben.');
   else if(mail&&text(d.eltern).toLowerCase()==text(mail).toLowerCase()) e.push('Die E-Mail der Eltern muss eine andere sein als deine.');
  }
+ if(!kind&&!d.oeffentlich) e.push('Bitte bestätigen, dass dein Profil öffentlich sein darf.');
  if(!d.stimmt) e.push('Bitte bestätigen, dass die Angaben stimmen.');
  if(kind&&!d.sorge) e.push('Bitte bestätigen, dass du für das Kind sorgeberechtigt bist.');
  return e;

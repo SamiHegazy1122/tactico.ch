@@ -1,11 +1,14 @@
 // Anmelden, Mein Konto, Eltern-Portal, Vereine und Kontrolle. Geprüft wird alles auf dem Server (server/app.js), hier ist nur die Oberfläche.
-const Anmeldung=({$,$$,esc,S,seite,stufen,liste,haken,wappen,portrait,figur,ligaWahl,zeichne,neu,toast,merken})=>{
+const Anmeldung=({$,$$,esc,S,seite:blank,stufen,liste,haken,wappen,portrait,figur,ligaWahl,zeichne,neu,toast,merken})=>{
 const R=Regeln, {alter}=R, datum=d=>d.split('-').reverse().join('.');
 // D = was vom Server kommt. ich = das eigene Konto oder null
-const D={geladen:false,vorschau:false,fehlt:[],vereine:[],spieler:[],ich:null};
+const D={geladen:false,vorschau:false,echt:false,test:false,fehlt:[],vereine:[],spieler:[],ich:null};
 const F=k=>esc(S.form[k]??''), an=k=>S.form[k]?'checked':'';
 const wahl=(id,o)=>`<select id="${id}">${o.map(x=>`<option ${S.form[id]==x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
 const fehler=()=>S.errs.length?`<div role="alert" style="margin-top:16px">${S.errs.map(e=>`<p class="fehler">${esc(e)}</p>`).join('')}</div>`:'';
+// Testbetrieb auf der echten Website: nur das Team und erfundene Adressen mit @test.ch, bis alles eingerichtet ist
+const probiert=()=>D.test&&(S.testen||D.ich);
+const seite=(t,v,inhalt)=>blank(t,v,(probiert()?`<div class="hinweis vs" style="margin:0 0 20px"><b>Testbetrieb:</b> Bitte keine echten Personen eintragen. Nimm erfundene Adressen mit @test.ch, zum Beispiel papa@test.ch. Alle E-Mails landen beim Team.</div>`:'')+inhalt);
 const nurVorschau=t=>D.vorschau?`<div class="hinweis vs"><b>Nur in der Vorschau:</b> ${t}</div>`:'';
 const schutz='<a href="#datenschutz">Datenschutz</a>';
 
@@ -18,6 +21,7 @@ async function api(pfad,d){
 }
 const nimm=a=>{ if(a.tactico) Object.assign(D,a,{geladen:true}); return a; };
 async function laden(){
+ try{ S.testen||=localStorage.getItem('tactico-testen')=='1'; }catch(e){}
  // Ohne Server (Vorschau auf claude.ai, Doppelklick auf index.html, Live Server) läuft alles mit Beispieldaten im Browser
  if(window.claude||location.protocol=='file:'||/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) mock=Vorschau();
  try{ nimm(await api('stand')); }
@@ -35,12 +39,12 @@ const geh=h=>{ S.errs=[]; if(location.hash=='#'+h) zeichne(true); else location.
 
 /* ---------- Anmelden mit E-Mail und Code ---------- */
 const login=(titel,text)=>`<form id="lg" class="karte schmal" novalidate><h2>${titel}</h2><p style="margin:10px 0 18px">${S.login.gesendet?`Wir haben einen Code an <b>${esc(S.login.email)}</b> geschickt. Schau auch im Spam nach.`:text}</p>
- ${S.login.gesendet?`<label class="f">Code aus der E-Mail<input id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 Ziffern"></label>${nurVorschau(`Der Code ist <b>${esc(S.login.vorschau||'')}</b>. Es wird keine E-Mail verschickt.`)}`
+ ${S.login.gesendet?`<label class="f">Code aus der E-Mail<input id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 Ziffern"></label>${nurVorschau(`Der Code ist <b>${esc(S.login.vorschau||'')}</b>. Es wird keine E-Mail verschickt.`)}${S.login.logs?'<div class="hinweis vs">Der E-Mail-Versand ist noch nicht eingerichtet. Der Code steht bei Vercel im Projekt unter «Logs».</div>':''}`
   :`<label class="f">Deine E-Mail<input id="l-mail" type="email" value="${esc(S.login.email||'')}" autocomplete="email"></label>`}${fehler()}
  <div class="reihe" style="margin-top:20px"><button class="btn navy">${S.login.gesendet?'Bestätigen':'Code schicken'}</button>${S.login.gesendet?'<button type="button" class="btn linie" data-a="anderemail">Andere E-Mail</button>':''}</div>
  <p class="klein" style="margin-top:16px">Ohne Passwort. Der Code gilt 10 Minuten.</p></form>`;
-const zu=()=>!D.vorschau&&D.fehlt.length&&!D.ich?.team;
-const baldOffen=(titel)=>seite(titel,'',`<div class="karte schmal"><h2>Die Anmeldung öffnet bald</h2><p style="margin-top:10px">Wir richten gerade die letzten Dinge ein. Taktiken und Übungen kannst du schon jetzt nutzen.</p><div class="reihe" style="margin-top:20px"><a class="btn navy" href="#taktiken">Taktiken ansehen</a></div></div>`);
+const zu=()=>!D.vorschau&&!D.echt&&!probiert();
+const baldOffen=(titel)=>seite(titel,'',`<div class="karte schmal"><h2>Die Anmeldung öffnet bald</h2><p style="margin-top:10px">Wir richten gerade die letzten Dinge ein. Taktiken und Übungen kannst du schon jetzt nutzen.</p><div class="reihe" style="margin-top:20px"><a class="btn navy" href="#taktiken">Taktiken ansehen</a>${D.test?'<button class="btn linie" data-a="testen">Ich bin vom Team und will testen</button>':''}</div></div>`);
 
 /* ---------- Ausweis ---------- */
 let holen=0;
@@ -55,13 +59,13 @@ function ausweisKarte(eltern){
  if(a.stand=='laeuft') return `<div class="karte"><h2>Dein Ausweis wird geprüft</h2><p style="margin-top:10px">Das dauert normalerweise nur ein paar Minuten. Du kannst die Seite offen lassen oder später wiederkommen.</p></div>`;
  return `<div class="karte betont"><h2>Zeig deinen Ausweis</h2><p style="margin:10px 0 14px">Identitätskarte, Pass oder Führerausweis, dazu ein Foto von deinem Gesicht. Eine KI von unserem Partner Stripe prüft, ob der Ausweis echt ist und ob du es bist.</p>
  <ul class="punkteliste"><li>Wir speichern nur Name, Geburtsdatum und den Tag der Prüfung.</li><li>Die Bilder lassen wir nach der Prüfung bei Stripe löschen.</li><li>Du brauchst ein Handy oder einen Computer mit Kamera.</li></ul>
- ${a.grund?`<p class="fehler" style="margin-top:14px">${esc(a.grund)}</p>`:''}${fehler()}<div class="reihe" style="margin-top:20px"><button class="btn navy" data-a="ausweis" ${eltern?'data-eltern="1"':''}>${a.grund?'Nochmals versuchen':'Ausweis zeigen'}</button><span class="klein">${schutz}</span></div></div>`;
+ ${a.grund?`<p class="fehler" style="margin-top:14px">${esc(a.grund)}</p>`:''}<label class="check" style="margin-top:16px"><input type="checkbox" id="a-ja" ${an('a-ja')}> <span>Ich bin einverstanden, dass Stripe dafür Bilder von meinem Ausweis und meinem Gesicht prüft. Mehr dazu im ${schutz}.</span></label>${fehler()}<div class="reihe" style="margin-top:16px"><button class="btn navy" data-a="ausweis" ${eltern?'data-eltern="1"':''}>${a.grund?'Nochmals versuchen':'Ausweis zeigen'}</button></div><p class="klein" style="margin-top:14px">Lieber nicht online? Schreib uns, dann schauen wir den Ausweis im Videoanruf an. Das gilt auch, wenn die KI ihn zu Unrecht ablehnt.</p></div>`;
 }
-const ausweisVorschau=()=>seite('Ausweis zeigen','Auf der echten Website öffnet sich hier die Prüfung von Stripe. In der Vorschau wählst du einfach, wie sie ausgeht.',`<div class="karte schmal"><div class="g wahlen"><button class="btn navy" data-a="vs-ausweis" data-id="ok">Alles passt</button><button class="btn linie" data-a="vs-ausweis" data-id="name">Auf dem Ausweis steht ein anderer Name</button><button class="btn linie" data-a="vs-ausweis" data-id="jung">Der Ausweis gehört jemandem unter 18</button></div></div>`);
+const ausweisVorschau=()=>seite('Ausweis zeigen','Auf der echten Website öffnet sich hier die Prüfung von Stripe. Zum Ausprobieren wählst du einfach, wie sie ausgeht.',`<div class="karte schmal"><div class="g wahlen"><button class="btn navy" data-a="vs-ausweis" data-id="ok">Alles passt</button><button class="btn linie" data-a="vs-ausweis" data-id="name">Auf dem Ausweis steht ein anderer Name</button><button class="btn linie" data-a="vs-ausweis" data-id="jung">Der Ausweis gehört jemandem unter 18</button></div></div>`);
 
 /* ---------- Profil erstellen, für sich selbst oder für ein Kind ---------- */
 const minderjaehrig=()=>{const a=alter(S.form['r-geb']);return a!==null&&a>=R.AB_SELBST&&a<R.VOLLJAEHRIG;};
-const daten=()=>{const f=S.form;return {id:S.edit||undefined,kind:S.kind,vorname:f['r-vor'],nachname:f['r-nach'],geb:f['r-geb'],verein:f['r-ver'],position:f['r-pos']||R.POSITIONEN[0],liga:f['r-liga']||(S.kind?'U-15':'3. Liga'),fuss:f['r-fuss']||R.FUESSE[0],pass:f['r-nr'],eltern:f['r-eltern'],stimmt:!!f['r-stimmt'],sorge:!!f['r-sorge']};};
+const daten=()=>{const f=S.form;return {id:S.edit||undefined,kind:S.kind,vorname:f['r-vor'],nachname:f['r-nach'],geb:f['r-geb'],verein:f['r-ver'],position:f['r-pos']||R.POSITIONEN[0],liga:f['r-liga']||(S.kind?'U-15':'3. Liga'),fuss:f['r-fuss']||R.FUESSE[0],pass:f['r-nr'],eltern:f['r-eltern'],stimmt:!!f['r-stimmt'],oeffentlich:!!f['r-oeffentlich'],sorge:!!f['r-sorge']};};
 const registrieren=()=>formular(false), kind=()=>formular(true);
 function formular(k){
  if(zu()) return baldOffen(k?'Profil für dein Kind':'Profil erstellen');
@@ -75,7 +79,8 @@ function formular(k){
   ${k?`<div class="hinweis" style="margin-top:20px"><b>So schützen wir dein Kind:</b> Das Profil ist nicht öffentlich. Nur geprüfte Vereine sehen es, mit Vorname und erstem Buchstaben vom Nachnamen, ohne Foto.</div>
   <label class="check" style="margin-top:14px"><input type="checkbox" id="r-sorge" ${an('r-sorge')}> Ich bin für dieses Kind sorgeberechtigt, und mein Kind ist mit dem Profil einverstanden.</label>`
   :`<div class="hinweis" id="eltern" style="margin-top:20px" ${minderjaehrig()?'':'hidden'}><b>Du bist unter 18.</b> Deine Eltern bekommen eine E-Mail. Sie sehen dein Profil, zeigen ihren Ausweis und stimmen zu. Du selbst brauchst keinen Ausweis.<label class="f" style="margin-top:12px">E-Mail der Eltern<input id="r-eltern" type="email" value="${F('r-eltern')}" placeholder="eltern@beispiel.ch"></label></div>
-  <p style="margin-top:16px">Unter ${R.AB_SELBST}? Dann legen deine Eltern das Profil an, im <a href="#eltern">Eltern-Portal</a>.</p>`}
+  <p style="margin-top:16px">Unter ${R.AB_SELBST}? Dann legen deine Eltern das Profil an, im <a href="#eltern">Eltern-Portal</a>.</p>
+  <label class="check" style="margin-top:10px"><input type="checkbox" id="r-oeffentlich" ${an('r-oeffentlich')}> <span>Mein Name, Jahrgang, Verein und Bild dürfen öffentlich auf Tactico stehen. Ich kann das Profil jederzeit löschen.</span></label>`}
   <label class="check" style="margin-top:6px"><input type="checkbox" id="r-stimmt" ${an('r-stimmt')}> <span>Die Angaben stimmen, und der Verein darf sie bestätigen. Es gelten die <a href="#agb">AGB</a> und der ${schutz}.</span></label>`;
  if(name=='Bild') t=`<h2>Dein Profilbild</h2><p style="margin-top:8px">Wir prüfen jedes Bild von Hand. Es muss mindestens 400 Pixel breit sein und dich zeigen.</p><div class="g g2" style="margin-top:20px">
   <label class="ablage">${S.photo||S.altfoto?`<img src="${esc(S.photo||S.altfoto)}" alt="Dein Bild">`:'<span><b>Bild hochladen</b><br>JPG oder PNG, Gesicht frontal</span>'}<input type="file" id="r-foto" accept="image/*" aria-label="Bild hochladen"></label>
@@ -128,6 +133,7 @@ function konto(){
  return seite('Mein Konto',`Angemeldet als ${esc(i.email)}`,`${i.team?'<p style="margin-bottom:20px"><a class="btn gelb" href="#kontrolle">Zur Kontrolle</a></p>':''}<div class="g g2">${brauchtAusweis()?ausweisKarte():''}${kaderKarte()}
  ${i.spieler?spielerKarte(i.spieler):`<div class="karte"><h2>Du hast noch kein Profil</h2><p style="margin:10px 0 20px">Spielst du selbst? Dann zeig dich im Transfermarkt.</p><a class="btn navy" href="#registrieren">Profil erstellen</a></div>`}
  ${kinder?`<div class="karte"><h2>${kinder==1?'Dein Kind':'Deine Kinder'}</h2><p style="margin:10px 0 20px">${i.kinder.map(x=>esc(x.n)).join(', ')}. Im Eltern-Portal siehst du den Stand und kannst deine Zustimmung jederzeit zurückziehen.</p><a class="btn navy" href="#eltern">Zum Eltern-Portal</a></div>`:''}${vereinKarte()}
+ <div class="karte"><h2>Deine Daten</h2><p style="margin:10px 0 20px">Hier bekommst du alles, was wir über dich gespeichert haben, als Datei. Ändern kannst du es direkt im Profil.</p><a class="btn linie" ${D.vorschau?'href="#konto" data-a="nodaten"':'href="/api/daten" download'}>Meine Daten herunterladen</a></div>
  <div class="karte"><h2>Abmelden oder löschen</h2><p style="margin:10px 0 20px">Wenn du dein Konto löschst, sind alle Angaben, Bilder und Profile weg. Das lässt sich nicht rückgängig machen.</p><div class="reihe"><button class="btn navy" data-a="abmelden">Abmelden</button><button class="btn linie" data-a="kontoweg">${S.sicher=='konto'?'Wirklich alles löschen?':'Konto löschen'}</button></div></div></div>`);
 }
 
@@ -171,7 +177,7 @@ function verifizieren(){
  if(v&&!(v.stand=='nein'&&S.vneu)){ const ok=v.stand=='ok', nein=v.stand=='nein', a=D.ich.ausweis.ok;
   return seite('Verein anmelden','',`<div class="g" style="max-width:860px">${v.gesetzt&&brauchtAusweis()?ausweisKarte():''}<div class="karte"><div class="reihe" style="flex-wrap:nowrap;gap:20px">${wappen(v)}<div><h2>${esc(v.n)}</h2><p>${ok?haken:nein?'<b>Antrag abgelehnt</b>':v.gesetzt?'<b>Wird geprüft</b>':`<b>Reserviert bis ${v.bis}</b>`}</p></div></div>
   ${nein?`<p style="margin:18px 0">Wir konnten nicht bestätigen, dass der Antrag vom Verein kommt. Der Name ist wieder frei.${v.grund?` Grund: ${esc(v.grund)}`:''}</p>`:stufen([['Name und Website sind frei',1],['Code auf der Website',v.gesetzt],['Du zeigst deinen Ausweis',a],['Tactico ruft den Verein an',ok],['Der Verein bekommt das Häkchen',ok]])}
-  ${!nein&&!v.gesetzt?`<div class="hinweis" style="margin-bottom:20px"><h3>Setzt diesen Code auf ${esc(v.web)}</h3><p class="code">${v.code}</p><p>Auf die Startseite, auf «Kontakt» oder ins Impressum. Das kann nur, wer Zugang zur Website hat. Wir suchen ihn automatisch. Nach der Prüfung könnt ihr ihn wieder löschen.</p>${fehler()}<div class="reihe" style="margin-top:16px"><button class="btn linie" data-kopie="${v.code}">Code kopieren</button><button class="btn navy" data-a="code">Der Code ist online</button></div></div><p>Ohne Code verfällt die Reservation am ${v.bis}. So kann niemand einen fremden Verein blockieren.</p>`:''}
+  ${!nein&&!v.gesetzt?`<div class="hinweis" style="margin-bottom:20px"><h3>Setzt diesen Code auf ${esc(v.web)}</h3><p class="code">${v.code}</p><p>Auf die Startseite, auf «Kontakt» oder ins Impressum. Das kann nur, wer Zugang zur Website hat. Wir suchen ihn automatisch. Nach der Prüfung könnt ihr ihn wieder löschen.</p>${fehler()}<div class="reihe" style="margin-top:16px"><button class="btn linie" data-kopie="${v.code}">Code kopieren</button><button class="btn navy" data-a="code">Der Code ist online</button></div>${D.test?'<p class="klein" style="margin-top:12px">Im Testbetrieb musst du nichts auf eine Website setzen. Drück einfach auf «Der Code ist online».</p>':''}</div><p>Ohne Code verfällt die Reservation am ${v.bis}. So kann niemand einen fremden Verein blockieren.</p>`:''}
   <div class="reihe" style="margin-top:20px">${ok?`<a class="btn navy" href="#club-${v.id}">Zur Vereinsseite</a><a class="btn linie" href="#konto">Spieler bestätigen</a>`:nein?'<button class="btn navy" data-a="vneu">Neuer Antrag</button>':'<button class="btn linie" data-a="vweg">Antrag zurückziehen</button>'}</div></div></div>`); }
  if(S.vlogin&&!D.ich) return seite('Verein anmelden','',login('Bestätige deine E-Mail','Am besten die offizielle E-Mail vom Verein. Wir schicken dir einen Code.')+'<div class="reihe" style="margin-top:16px"><button class="btn linie" data-a="vzurueck">Zurück zu den Angaben</button></div>');
  return seite('Verein anmelden','Für Vorstand und Sekretariat, gratis. Jeden Verein gibt es nur einmal, und nur der echte Verein kommt durch.',`<form id="vf" class="karte" novalidate><h2>Dein Verein</h2><div class="g g2" style="margin-top:20px">
@@ -190,18 +196,18 @@ function fall(art,id,x,bild,text,bedingungen,checks){
  return `<div class="karte pruef">${bild}<div>${text}<ul class="auto">${bedingungen.map(([t,ok])=>`<li class="${ok?'ja':''}">${ok?'✓':'…'} ${t}</li>`).join('')}</ul><div class="haekchen">${checks.map((t,i)=>`<label class="check"><input type="checkbox" data-check="${id}" data-nr="${i}" ${c[i]||da=='ok'?'checked':''} ${da?'disabled':''}> ${t}</label>`).join('')}</div>${!da&&S.nein==id?`<label class="f" style="margin-top:12px">Grund (die Person sieht ihn)<input id="k-grund" maxlength="300" placeholder="z. B. Hintergrund im Bild ist unruhig"></label>`:''}</div>
  <div class="reihe akt">${da?`<b>${da=='ok'?'✓ Freigegeben':'Abgelehnt'}</b><button class="btn linie" data-a="entscheid" data-art="${art}" data-id="${id}" data-wert="">Rückgängig</button>`:`<button class="btn navy" data-a="entscheid" data-art="${art}" data-id="${id}" data-wert="ok" ${alles?'':'disabled'}>Freigeben</button><button class="btn linie" data-a="nein" data-art="${art}" data-id="${id}">${S.nein==id?'Ablehnung senden':'Ablehnen'}</button>`}</div></div>`;
 }
-const einrichtung=l=>l.length?`<div class="karte betont" style="margin-bottom:28px"><h2>Das fehlt noch bis zum Start</h2><ul class="punkteliste" style="margin-top:12px">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin-top:12px">Solange etwas fehlt, kann sich nur das Team anmelden.</p></div>`:'';
+const einrichtung=l=>l.length?`<div class="karte betont" style="margin-bottom:28px"><h2>Das fehlt noch bis zum Start</h2><ul class="punkteliste" style="margin-top:12px">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin-top:12px">${D.test?'Bis dahin läuft der Testbetrieb. Testdaten verschwinden von selbst, sobald die echte Anmeldung offen ist.':'Der Testbetrieb braucht nur die ersten zwei Punkte.'}</p>${D.test&&!D.vereine.length?'<div class="reihe" style="margin-top:16px"><button class="btn navy" data-a="beispiele">Beispielvereine zum Testen anlegen</button></div>':''}</div>`:'';
 function kontrolle(){
- if(!D.vorschau&&!D.ich) return seite('Kontrolle','Nur für das Tactico-Team.',einrichtung(D.fehlt)+(D.fehlt.some(x=>/^(Datenbank|E-Mail)/.test(x))?'':login('Anmelden','Mit der E-Mail vom Team.')));
+ if(!D.vorschau&&!D.ich) return seite('Kontrolle','Nur für das Tactico-Team.',D.fehlt.length?einrichtung(D.fehlt):login('Anmelden','Mit der E-Mail vom Team.'));
  if(!D.vorschau&&!D.ich.team) return seite('Kontrolle','',`<div class="karte schmal"><p>Diese Seite ist nur für das Team. Du bist als ${esc(D.ich.email)} angemeldet.</p></div>`);
  if(!S.k){ S.k={laedt:1}; api('kontrolle',{}).then(a=>{S.k=a;neu();},e=>{S.errs=e.fehler;neu();}); }
  const k=S.k; if(!k.spieler) return seite('Kontrolle','',fehler()||'<p>Lädt …</p>');
  const offen=l=>`<p class="offen">${l.filter(x=>!x.stand).length} offen</p>`;
- return seite('Kontrolle','Nur für das Tactico-Team. Ausweis, Eltern und Verein prüft das System. Den Rest hakst du ab.',`${einrichtung(k.fehlt)}${k.test?'<div class="hinweis" style="margin-bottom:28px"><b>Testbetrieb:</b> Stripe läuft mit einem Testschlüssel. Ausweise werden nicht wirklich geprüft.</div>':''}${fehler()}<h2>Vereine</h2>${offen(k.vereine)}
+ return seite('Kontrolle','Nur für das Tactico-Team. Ausweis, Eltern und Verein prüft das System. Den Rest hakst du ab.',`${einrichtung(k.fehlt)}${fehler()}<h2>Vereine</h2>${offen(k.vereine)}
  <div class="g">${k.vereine.map(v=>fall('verein',v.uid,v,wappen(v),`<h3>${esc(v.n)}</h3><p>${esc(v.l)}, ${esc(v.v)}</p><p>${esc(v.wer)}, ${esc(v.mail)}</p><p><a href="https://${esc(v.web)}" target="_blank" rel="noopener noreferrer">${esc(v.web)}</a></p>`,[['Code auf der Website gefunden',1],[v.ausweis?`Ausweis: ${esc(v.ausweis)}`:'Ausweis fehlt noch',v.ausweis]],R.CHECKS_VEREIN)).join('')}</div>
  <h2 style="margin-top:44px">Spieler</h2>${offen(k.spieler)}
  <div class="g">${k.spieler.map(p=>fall('spieler',p.id,p,p.kind?'<div class="ohnebild">Kind, ohne Bild</div>':`<div style="width:110px">${portrait(p)}</div>`,`<h3>${esc(p.n)}</h3><p>${esc(p.p)}, ${datum(p.geb)}</p><p>${esc(p.c)}, ${esc(p.l)}</p><p>Registriernummer <b>${esc(p.pass)}</b></p>`,[[p.verein_ok=='ok'?`${esc(p.c)} hat bestätigt`:p.verein_ok=='nein'?`${esc(p.c)} sagt nein`:`${esc(p.c)} hat noch nicht bestätigt`,p.verein_ok=='ok'],[p.unter18?(p.person?'Eltern haben zugestimmt, mit Ausweis':'Eltern haben noch nicht zugestimmt'):(p.person?'Ausweis passt zu Name und Geburtsdatum':'Ausweis fehlt oder passt nicht'),p.person]],R.CHECKS_SPIELER(!p.kind))
-  +(D.vorschau&&!p.verein_ok?nurVorschau(`<button class="melden" style="color:inherit" data-a="vs-verein" data-id="${p.id}">Als ${esc(p.c)} bestätigen</button>`):'')).join('')}</div>
+  +((D.vorschau||p.beispiel)&&!p.verein_ok?`<div class="hinweis vs"><b>Nur zum Testen:</b> <button class="melden" style="color:inherit" data-a="vs-verein" data-id="${p.id}">Als ${esc(p.c)} bestätigen</button></div>`:'')).join('')}</div>
  ${D.vorschau?'':`<h2 style="margin-top:44px">Ausweis von Hand</h2><form id="kh" class="karte" novalidate style="margin-top:16px"><p>Für Leute, die ihren Ausweis nicht online zeigen wollen. Schaut ihn im Videoanruf an, macht keine Aufnahme, und schreibt Name und Geburtsdatum genau ab.</p><div class="g g2" style="margin-top:16px">${[['email','E-Mail vom Konto','email'],['vorname','Vorname','text'],['nachname','Nachname','text'],['geb','Geburtsdatum','date']].map(([n,b,a])=>`<label class="f">${b}<input name="${n}" type="${a}" autocomplete="off"></label>`).join('')}</div><div class="reihe" style="margin-top:20px"><button class="btn linie">Ausweis bestätigen</button></div></form>`}
  <h2 style="margin-top:44px">Meldungen</h2>${k.meldungen.length?`<div class="karte" style="margin-top:16px">${k.meldungen.map(m=>`<div class="zeile"><p><b>${esc(m.name)}</b>: Jemand meldet falsche Angaben.</p><button class="btn linie" data-a="entscheid" data-art="meldung" data-id="${m.id}">Erledigt</button></div>`).join('')}</div>`:'<p class="offen">Keine Meldungen</p>'}`);
 }
@@ -210,7 +216,7 @@ function kontrolle(){
 const sicher=(was,tunWas)=>{ if(S.sicher==was){ S.sicher=null; tunWas(); } else { S.sicher=was; neu(); } }; // zweimal drücken, bevor etwas gelöscht wird
 const KLICK={
  zurueck(){ S.step=Math.max(1,S.step-1); S.login={}; S.errs=[]; neu(); }, anderemail(){ S.login={email:S.login.email}; S.errs=[]; neu(); }, vzurueck(){ S.vlogin=false; S.errs=[]; neu(); }, vneu(){ S.vneu=true; neu(); },
- ausweis:b=>tun(b,'ausweis',{eltern:!!b.dataset.eltern},a=>{ if(a.url?.[0]=='#') geh(a.url.slice(1)); else if(a.url) location.href=a.url; else neu(); }),
+ ausweis:b=>tun(b,'ausweis',{eltern:!!b.dataset.eltern,ja:!!$('#a-ja')?.checked},a=>{ if(a.url?.[0]=='#') geh(a.url.slice(1)); else if(a.url) location.href=a.url; else neu(); }),
  aendern:b=>bearbeiten([D.ich.spieler,...D.ich.kinder].find(x=>x?.id==b.dataset.id)),
  profilweg:b=>{ b.textContent='Wirklich löschen?'; b.dataset.a='profilweg2'; }, profilweg2:b=>tun(b,'spieler/loeschen',{id:b.dataset.id},()=>{neu();toast('Profil gelöscht.');}),
  elternnochmal:b=>tun(b,'eltern/nochmal',{},()=>toast('E-Mail verschickt.')), abmelden:b=>tun(b,'abmelden',{},()=>{S.k=null;S.login={};geh('konto');}),
@@ -222,14 +228,15 @@ const KLICK={
  code:b=>tun(b,'verein/code',{},()=>neu()), vweg:b=>tun(b,'verein/weg',{},()=>neu()),
  nein:b=>{ if(S.nein!=b.dataset.id){ S.nein=b.dataset.id; neu(); $('#k-grund')?.focus(); } else { b.dataset.wert='nein'; KLICK.entscheid(b); } },
  entscheid:b=>{ const d=b.dataset, c=S.check[d.id]||{}; tun(b,'kontrolle/entscheid',{art:d.art,id:d.id,wert:d.wert||'',grund:$('#k-grund')?.value||'',haken:Array.from({length:3},(_,i)=>!!c[i])},a=>{S.k=a;S.nein=null;frisch();neu();}); },
- 'vs-ausweis':b=>tun(b,'vs-ausweis',{wie:b.dataset.id},a=>geh(a.hin)), 'vs-verein':b=>tun(b,'vs-verein',{id:b.dataset.id},()=>{S.k=null;neu();})
+ 'vs-ausweis':b=>tun(b,'vs-ausweis',{wie:b.dataset.id},()=>{delete S.form['a-ja'];geh(D.ich.kinder.length&&!D.ich.spieler?'eltern':'konto');}), 'vs-verein':b=>tun(b,'vs-verein',{id:b.dataset.id},async()=>{S.k=null;await frisch();neu();}),
+ nodaten:()=>toast('In der Vorschau gibt es keine Datei.'), testen(){ S.testen=true; try{localStorage.setItem('tactico-testen','1');}catch(e){} neu(); }, beispiele:b=>tun(b,'beispiele',{},async a=>{S.k=a;await frisch();neu();toast('Drei Beispielvereine sind da.');})
 };
 const frisch=()=>api('stand').then(nimm).catch(()=>{}); // Listen nach einer Entscheidung neu holen
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) KLICK[b.dataset.a]?.(b); });
 document.addEventListener('submit',e=>{
  const f=e.target.id, knopf=e.target.querySelector('button:not([type=button])'); e.preventDefault();
  if(f=='lg'){
-  if(!S.login.gesendet){ const email=R.text($('#l-mail').value).toLowerCase(); S.login.email=email; return tun(knopf,'code',{email},a=>{ S.login={email,gesendet:true,vorschau:a.code}; neu(); $('#l-code')?.focus(); }); }
+  if(!S.login.gesendet){ const email=R.text($('#l-mail').value).toLowerCase(); S.login.email=email; return tun(knopf,'code',{email},a=>{ S.login={email,gesendet:true,vorschau:a.code,logs:a.logs}; neu(); $('#l-code')?.focus(); }); }
   return tun(knopf,'anmelden',{email:S.login.email,code:$('#l-code').value},async()=>{ S.login={}; S.k=null; const h=location.hash.slice(1);
    if(h=='registrieren'||h=='kind') return D.ich.spieler&&!S.kind&&!S.edit?geh('konto'):abschicken(); if(h=='verein-verifizieren') return D.ich.verein&&D.ich.verein.stand!='nein'?neu():vereinSenden(); zeichne(true); });
  }
@@ -241,11 +248,11 @@ document.addEventListener('submit',e=>{
  }
  if(f=='vf'){ S.errs=R.pruefeVerein(vdaten()); if(belegt) S.errs.push('Dieser Verein ist schon vergeben.'); if(S.errs.length) return neu(); if(D.ich) return vereinSenden(knopf); S.vlogin=true; zeichne(true); }
 });
-document.addEventListener('input',e=>{ const t=e.target; if(!/^[rv]-/.test(t.id)||t.type=='file') return; S.form[t.id]=t.type=='checkbox'?t.checked:t.value;
+document.addEventListener('input',e=>{ const t=e.target; if(!/^[arv]-/.test(t.id)||t.type=='file') return; S.form[t.id]=t.type=='checkbox'?t.checked:t.value;
  if(t.id=='v-name'||t.id=='v-web'){ belegt=null; $('#v-frei').innerHTML=freiText(); freiPruefen(); } if(t.id=='r-geb'&&$('#eltern')){ $('#eltern').hidden=!minderjaehrig(); $('.schritte>:last-child').textContent=minderjaehrig()?'Eltern':'Ausweis'; } merken(); });
 document.addEventListener('change',e=>{ const t=e.target;
  if(t.id=='r-foto'&&t.files[0]) bildLesen(t.files[0],1000,400,x=>{S.photo=x;neu();}); if(t.id=='v-logo'&&t.files[0]) bildLesen(t.files[0],400,80,x=>{S.vlogo=x;});
  if(t.dataset.check){ (S.check[t.dataset.check]??={})[t.dataset.nr]=t.checked; neu(); } });
 
-return {D,api,tun,laden,ausweisHolen,seiten:{registrieren,kind,konto,eltern,kontrolle,'verein-verifizieren':verifizieren,'ausweis-vorschau':ausweisVorschau},elternLink,wechsel(){ S.errs=[]; S.sicher=null; S.nein=null; }};
+return {D,api,tun,laden,ausweisHolen,seiten:{registrieren,kind,konto,eltern,kontrolle,'verein-verifizieren':verifizieren,'ausweis-vorschau':ausweisVorschau},elternLink,wechsel(){ S.errs=[]; S.sicher=null; S.nein=null; S.k=null; }};
 };
